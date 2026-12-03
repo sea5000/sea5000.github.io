@@ -1,7 +1,13 @@
 ---
-// Placeholder; replaced in P2.
+// Temporary page exercising the foundations; replaced in P2.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 ---
-<html lang="en">
-  <head><meta charset="utf-8" /><title>Spencer E. Anderson</title></head>
-  <body><h1>I turn complex data into decisions.</h1></body>
-</html>
+<BaseLayout title="Spencer E. Anderson · Data scientist" description="Data scientist in Vienna and former U.S. Navy intelligence analyst.">
+  <div class="wrap section stack">
+    <ThemeToggle />
+    <h1 style="font-size: var(--step-display); font-weight: 900; letter-spacing: -0.035em; line-height: 1">I turn complex data into decisions.</h1>
+    <div class="prose"><p>Foundations check: serif long-form text with <a href="#">a link</a> and <code>code</code>.</p></div>
+    <p>Public Sans interface text.</p>
+  </div>
+</BaseLayout>
