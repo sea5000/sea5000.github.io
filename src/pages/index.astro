@@ -1,11 +1,81 @@
 ---
-// Temporary page exercising components; replaced in P2.
+import { getCollection } from 'astro:content';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import WorkChart from '../components/WorkChart.astro';
+import SignalBand from '../components/SignalBand.astro';
+import FlagshipPanel from '../components/FlagshipPanel.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ArchiveRow from '../components/ArchiveRow.astro';
+import { getProjects } from '../lib/projects';
+import { ASK, EMAIL, RESUME_URL } from '../site';
+
+const flagships = await getProjects('flagship');
+const more = await getProjects('more');
+const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b.data.order);
 ---
-<SiteLayout title="Spencer E. Anderson · Data scientist" description="Data scientist in Vienna and former U.S. Navy intelligence analyst.">
-  <div class="wrap section stack">
-    <h1 style="font-size: var(--step-display); font-weight: 900; letter-spacing: -0.035em; line-height: 1">I turn complex data into decisions.</h1>
-    <p style="display:flex;gap:1rem;flex-wrap:wrap"><a class="btn btn-primary" href="#">See the work</a><a class="btn btn-secondary" href="#">Secondary</a><a class="btn btn-quiet" href="#">Quiet</a></p>
-    <p><span class="chip">AI agent</span> <span class="chip" data-tone="mint">Forecasting</span> <span class="chip" data-tone="sun">ML system</span></p>
-  </div>
+<SiteLayout
+  title="Spencer E. Anderson · Data scientist in Vienna"
+  description="Data scientist in Vienna and former U.S. Navy intelligence analyst. AI agents, forecasting, data pipelines and dashboards, built in Python and SQL."
+>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <h1 id="hero-title">I turn complex data into decisions.</h1>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="standfirst"><span>Data scientist in Vienna, building tools in Python, SQL and LLM agents</span> <span>while I finish an Applied Data Science degree at Modul University.</span> <span>Before that, six years as a U.S. Navy intelligence analyst.</span></p>
+        <p class="ask"><strong>{ASK.short}.</strong> {ASK.detail}</p>
+        <p class="ctas">
+          <a class="btn btn-primary" href="#work">See the work</a>
+          <a class="btn btn-secondary" href={`mailto:${EMAIL}`}>Email me</a>
+          <a class="btn btn-quiet" href={RESUME_URL} target="_blank" rel="noopener">Résumé<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        </p>
+      </div>
+      <div class="hero-chart"><WorkChart /></div>
+    </div>
+  </section>
+
+  <SignalBand />
+
+  <section id="work" class="wrap section" aria-labelledby="work-title">
+    <h2 id="work-title" class="sec-title">Selected work</h2>
+    <div class="flags">
+      {flagships.map((p, i) => <FlagshipPanel project={p} flip={i % 2 === 1} />)}
+    </div>
+
+    <h2 class="sec-title sec-gap">More work</h2>
+    <div class="cards">
+      {more.map((p) => <ProjectCard project={p} />)}
+    </div>
+
+    <h2 class="sec-title sec-gap">Archive</h2>
+    <ul class="archive">
+      {archive.map((item) => <ArchiveRow item={item} />)}
+    </ul>
+  </section>
 </SiteLayout>
+
+<style>
+  .hero { padding-block: var(--space-8) var(--space-9); }
+  h1 { font: 900 var(--step-display)/0.95 var(--font-serif); letter-spacing: -0.035em; max-width: 14ch; }
+  .hero-grid { margin-top: var(--space-8); display: grid; gap: var(--space-8); }
+  @media (min-width: 1000px) { .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+  .standfirst { font: 400 var(--step-1)/1.45 var(--font-serif); max-width: 34ch; }
+  .standfirst span { display: inline; }
+  .ask { margin-top: var(--space-5); padding-left: var(--space-4); border-left: 3px solid var(--mark-2); max-width: 40ch; }
+  .ctas { margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+
+  .sec-title { font: 900 var(--step-3)/1.1 var(--font-serif); letter-spacing: -0.02em; padding-top: var(--space-3); border-top: 4px solid var(--ink); }
+  .sec-gap { margin-top: var(--space-10); }
+  .flags { margin-top: var(--space-7); display: grid; gap: var(--space-8); }
+  .cards { margin-top: var(--space-7); display: grid; gap: var(--space-8) var(--space-7); }
+  @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .archive { margin-top: var(--space-5); list-style: none; padding: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .standfirst span, .ask, .ctas { animation: rise var(--dur-4) var(--ease-out) both; }
+    .standfirst span:nth-child(2) { animation-delay: 80ms; }
+    .standfirst span:nth-child(3) { animation-delay: 160ms; }
+    .ask { animation-delay: 260ms; }
+    .ctas { animation-delay: 360ms; }
+  }
+  @keyframes rise { from { opacity: 0; translate: 0 0.6em; } }
+</style>
