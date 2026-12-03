@@ -10,13 +10,12 @@ interface Props {
   caption?: string;
   /** CSS object-position used when the image is cropped. */
   position?: string;
-  wide?: boolean;
 }
-const { src, alt, caption, position = '50% 0%', wide = false } = Astro.props;
+const { src, alt, caption, position = '50% 0%' } = Astro.props;
 const tall = src.height / src.width > 0.9;
 ---
-<figure class:list={['fig', { wide, tall }]}>
-  <a class="fig-link" href={src.src} data-lightbox data-full-src={src.src} data-full-w={src.width} data-full-h={src.height}>
+<figure class:list={['fig', { tall }]}>
+  <a class="fig-link" href={src.src} data-lightbox>
     <Image src={src} alt={alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 1000px, 92vw" style={`object-position:${position}`} loading="lazy" decoding="async" />
     {tall ? <span class="fig-more">View full image</span> : <span class="visually-hidden">View full size</span>}
   </a>

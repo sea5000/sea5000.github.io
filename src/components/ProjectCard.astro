@@ -2,10 +2,9 @@
 import { Image } from 'astro:assets';
 import { href, toneVar, type Project } from '../lib/projects';
 
-interface Props { project: Project; headingLevel?: 2 | 3; /** Stagger slot for the reveal. */ index?: number }
-const { project: p, headingLevel = 3, index = 0 } = Astro.props;
+interface Props { project: Project; /** Stagger slot for the reveal. */ index?: number }
+const { project: p, index = 0 } = Astro.props;
 const d = p.data;
-const H = `h${headingLevel}`;
 ---
 <article class="card" data-reveal style={`--flag-color:${toneVar(d.tone)};--i:${index}`}>
   {d.cover && (
@@ -14,7 +13,7 @@ const H = `h${headingLevel}`;
     </div>
   )}
   <p class="card-kind">{d.kind} · {d.yearLabel}</p>
-  <H class="card-title"><a href={href(p)}>{d.title}</a></H>
+  <h3 class="card-title"><a href={href(p)}>{d.title}</a></h3>
   <p class="card-summary">{d.summary}</p>
   <ul class="tags">{d.stack.slice(0, 4).map((s) => <li>{s}</li>)}</ul>
 </article>

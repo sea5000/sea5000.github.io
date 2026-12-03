@@ -21,7 +21,7 @@
   const show = (i: number) => {
     current = (i + links.length) % links.length;
     const a = links[current];
-    img.src = a.dataset.fullSrc!;
+    img.src = a.href;
     img.alt = a.querySelector('img')?.alt ?? '';
     cap.textContent = a.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
   };
