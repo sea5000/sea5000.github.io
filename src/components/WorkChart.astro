@@ -8,8 +8,9 @@ const shipped = await getShipped();
 const years = [...new Set(shipped.map((p) => p.data.year))].sort();
 const first = years[0];
 
-const NOW = (() => { const d = new Date(); return d.getFullYear() + d.getMonth() / 12; })();
 const SPLIT = 2025, BREAK = 24, END = 2028;
+// The "now" rule is set at build time; clamp it so a stale build stays on the plot.
+const NOW = (() => { const d = new Date(); return Math.min(END - 0.05, d.getFullYear() + d.getMonth() / 12); })();
 const x = (y: number) => (y <= SPLIT ? ((y - 2018) / (SPLIT - 2018)) * BREAK : BREAK + ((y - SPLIT) / (END - SPLIT)) * (100 - BREAK));
 const pct = (n: number) => `${n.toFixed(2)}%`;
 
@@ -71,8 +72,8 @@ let i = 0;
         {shipped.slice().sort((a, b) => a.data.year - b.data.year).map((p) => (
           <tr><td>{p.data.yearLabel}</td><td><a href={href(p)}>{p.data.title}</a></td><td>{p.data.kind}</td></tr>
         ))}
-        <tr><td>2025 to 2027</td><td>Applied Data Science, Modul University</td><td>Degree</td></tr>
-        <tr><td>2018 to 2024</td><td>U.S. Navy intelligence analyst</td><td>Career</td></tr>
+        <tr><td>{degree.from} to {Math.floor(degree.to)}</td><td>Applied Data Science, Modul University</td><td>Degree</td></tr>
+        <tr><td>{navy.from} to {Math.floor(navy.to)}</td><td>U.S. Navy intelligence analyst</td><td>Career</td></tr>
       </tbody>
     </table>
   </details>
