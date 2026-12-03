@@ -1,0 +1,80 @@
+---
+slug: "autoViz"
+title: "Car Trip Data Visualizer"
+seoTitle: "Car Trip Data Visualizer · eighteen months of trips on a map"
+description: "A Flask and Leaflet dashboard over eighteen months of Automatic Pro car logger exports: every trip as a polyline on a map, colored by MPG, with KPI cards, filters, and a per-trip detail panel."
+summary: "Eighteen months of car-logger exports, turned into a map dashboard: every trip as a polyline colored by MPG, served by Flask."
+lead: "A car logger I forgot about kept exporting every trip I ever made to a Google Drive folder. About eighteen months of me, in spreadsheets, mostly hidden under the fuel columns. This is the dashboard I built to read the other half: where I'd actually gone, and how often I kept going there."
+question: "Where had I actually gone, and how often did I keep going there?"
+kind: "Map"
+tone: "teal"
+tier: "more"
+order: 4
+year: 2026
+yearLabel: "2026"
+role: "Solo developer"
+status: "Running on synthetic seed data; real trips stay private"
+stack:
+  - "Python"
+  - "Flask"
+  - "Leaflet"
+  - "Chart.js"
+links:
+  source: "https://github.com/sea5000/automaticVisualizer"
+cover: "../../assets/img/autoViz-overview.png"
+coverAlt: "Map dashboard with trips drawn as polylines colored by MPG"
+facts:
+  - value: "18 months"
+    label: "of trip exports"
+---
+
+import Figure from '../../components/Figure.astro';
+import autoViz_overview from '../../assets/img/autoViz-overview.png';
+import autoViz_trip from '../../assets/img/autoViz-trip.png';
+
+## The folder
+
+The 2000 Ford Explorer was the family car. My dad’s hand-me-down, the one my family had been in as long as I can remember. An Automatic Pro logger sat in it and quietly worked through the whole time I had it: every trip I made, where I went, how hard I braked, how many minutes I spent over 80. Each export went up to a Google Drive folder.
+
+I forgot about it.
+
+Years later, after I’d picked up Python and the rest of the data-processing toolkit, I found that folder again. The logger was installed for fuel consumption and total miles, and those were the columns I expected to read. The thing that kept me reading was the other half: where I’d actually gone, and how often I’d kept going there. So I built a dashboard for that.
+
+## What it shows
+
+One page, everything about a trip one click deep:
+
+- **Every trip on a Leaflet map as a polyline, colored by MPG**, with cluster markers and click-through from the whole set down to a single trip you can zoom into.
+- **KPI cards for the filtered set:** distance, MPG, fuel, cost, hard-event counts (hard acceleration, hard brakes, minutes over speed).
+- **Three Chart.js bar charts:** destination category, miles by month, MPG distribution. They all follow the same filters as the map.
+- **A detail panel, one trip at a time,** with the destination as a live Google Maps link, plus filters on top: date range, destination category, destination search.
+
+<Figure src={autoViz_overview} alt="The dashboard overview: every trip drawn as a polyline on a map, colored by MPG, with KPI cards and bar charts below" caption="The overview: every trip as a polyline, colored by MPG. Clusters fold the busy areas up until you click into them." />
+
+## The two things that were worth the trouble
+
+Two things about the Automatic Pro export were worth the trouble, and the code is mostly what deals with them:
+
+**No header row.** The sheet is twenty raw columns, and the order *is* the format: the app knows column four as `duration`, column thirteen as `map_url`, and so on, by index. The columns can disagree about types too. Duration shows up either as a fraction of a day or as `HH:MM`, both of them present in real exports, and the parser handles both.
+
+**The route hides in a Google Maps URL.** Each trip’s `map_url` carries the entire route as an *encoded* polyline, `path=enc:…`. The app regexes it out, decodes it server-side, and thins anything over 100 points so the map stays light. What the API hands the frontend (`route`) is already a `[[lat, lng], …]` list ready to throw at Leaflet.
+
+<Figure src={autoViz_trip} alt="One selected trip: the route fills the map frame with the detail panel on the right" caption="Drilled into one trip: the route fills the frame on the left, and the detail panel on the right carries the numbers plus a live Google Maps link for the destination." />
+
+## Running it
+
+No database, no build step. The `.xlsx` files are the data store, and the app looks for exactly two filenames in the working directory, `Automatic Pro Trips.xlsx` and `Automatic Pro Trips (1).xlsx`. Honest footnote: it’s built around the names Automatic Pro gives its exports, so “renaming” is a code edit, not a config option. A renamed export sitting there just silently won’t load.
+
+The repo ships a synthetic 44-trip set regenerated from seed 2026 (fake towns, the real schema, no header row), so the same code you read is the code that runs. The real trips stay in that Drive folder. `places_cache.json` maps every trip’s end coordinate to a place label and a category; it’s optional, and without it the dashboard falls back to “Unknown”, the category chart goes flat, and the destination filters lose their names. Regenerate it with `geocode.py`, which reverse-geocodes the cluster centroids through Geoapify (an API key in `.env`).
+
+## The tiles cost one dead end
+
+The first pass used CARTO’s dark tiles, which now quietly 401 without a paid key. I didn’t want to buy an API key for a dashboard about a car I no longer drive, so the fix that stuck is stock OpenStreetMap tiles under a CSS invert filter. Looks fine, costs nothing, and the map underneath it doesn’t change.
+
+## Tech & approach
+
+**Python** throughout, and most of it small: `app.py` is a Flask app that parses the sheet, decodes the polylines, and serves the dashboard plus three routes (`/api/trips`, `/api/meta`, and the HTML). The frontend is `templates/index.html` with `static/app.js` and `static/style.css`: Leaflet 1.9.4 with MarkerCluster 1.5.3 for the map, Chart.js 4.4.1 for the bars, all off CDNs, no bundler. This is the older project, so its seed script keeps its original name rather than the `run_sample.py` convention the other two projects use. `make_sample_data.py` rebuilds the 44-trip seed set, and `geocode.py` is the standalone one-off that (re)builds the places cache.
+
+## What made it stick
+
+The map is the dashboard. The KPI cards and the filters sit around the polylines, because when I opened that folder I wasn’t looking for fuel statistics, I was looking for where I’d been. The 44 seed trips stand in for the 18 months of the real folder with the same columns, the same header-less format, and the same route hiding in a URL. Point the app at the real exports and the code path is identical; only the numbers change.

@@ -1,0 +1,95 @@
+---
+title: "Stock Analyzer"
+seoTitle: "Stock Analyzer · a conversational AI analyst for your own portfolio"
+description: "Stock Analyzer: a conversational AI analyst built on LangGraph that reads live market data, tracks every lot you bought, and audits your portfolio against an S&P 500 sector benchmark."
+summary: "A stock-market analyst you talk to, built on LangGraph. Eleven tools read live market data and audit your own portfolio against an S&P 500 sector benchmark, then stream the answer back as Markdown."
+lead: "A stock-market analyst you talk to, built around your own brokerage portfolio. You ask in plain English; it calls tools, works through the numbers, and streams the answer back as Markdown. The default setup runs entirely on your machine: a local Ollama model, your lots in a local file, and the only network calls are the market feeds for the tickers you ask about."
+question: "Is my position too concentrated, which sector am I short on, and where should the next dollar go?"
+kind: "AI agent"
+tone: "teal"
+tier: "flagship"
+order: 1
+year: 2026
+yearLabel: "2026"
+role: "Solo developer"
+status: "Runs locally · public repo"
+stack:
+  - "Python"
+  - "FastAPI"
+  - "LangGraph"
+  - "yfinance"
+  - "Ollama"
+  - "React"
+  - "TypeScript"
+links:
+  source: "https://github.com/sea5000/stock-analyzer"
+cover: "../../assets/img/stock-analyzer-overview.png"
+coverAlt: "Stock Analyzer chat interface answering a portfolio question"
+facts:
+  - value: "11"
+    label: "agent tools"
+  - value: "35%"
+    label: "single-holding concentration flag"
+  - value: "S&P 500"
+    label: "sector benchmark"
+---
+
+import Figure from '../../components/Figure.astro';
+import stock_analyzer_overview from '../../assets/img/stock-analyzer-overview.png';
+
+## The problem
+
+Every portfolio app tells me how *it’s* doing. They give me a number, a chart, and a stop there. What I actually want is to ask a question in plain English and get a reasoned answer: is my position too concentrated, do I have a sector I’m short on, what should I do with the money I’m about to free up? Most of the tools I looked at were one-directional calculators, and the ones that let you talk to a model were pointed at the whole market, never at *my* holdings and my cost basis.
+
+So I built one. An analyst that knows my portfolio the way a person would, reads live prices when it needs them, and tells me what it would do next.
+
+## What it does
+
+The core is a LangGraph ReAct agent with eleven tools. It splits into two groups: a market side that pulls live data, and a portfolio side that works through my own holdings.
+
+- **Market tools:** current price, historical series for a ticker, balance sheet, key ratios, recent news, analyst recommendations, and a company profile. Responses are cached for sixty seconds so a chain of tool calls does not hammer the API.
+- **Portfolio tools:** a summary of my positions with live valuation, a diversification audit against an S&P 500 sector benchmark, forward-looking next-buy recommendations, and a tool that records a lot the moment I buy something.
+- **The portfolio engine does the math.** Every lot’s cost basis, current value, and unrealized P&L in dollars and percent, aggregated per ticker and across the whole portfolio. The deterministic numbers are computed in code, so the model reasons about results instead of doing arithmetic.
+- **The risk flags.** A single holding over **35%** of the portfolio is a high-risk concentration; the top three over **60%** is a moderate one. Any sector more than fifteen points overweight, or more than five points underweight (or missing entirely), comes back as a flagged gap.
+- **Next buys, not just warnings.** It screens high-quality candidates in the underweight sectors and proposes concrete moves: ticker, estimated share count, and dollar allocation.
+
+<Figure src={stock_analyzer_overview} alt="The Stock Analyzer chat dashboard running on sample portfolio data" caption="The chat and portfolio dashboard on sample data: a conversational analyst on the left, the lot ledger and risk readout on the right." />
+
+## How it runs
+
+The default is fully local, with a cloud option a config flip away:
+
+- **Local by default.** Point the backend at an Ollama endpoint and the model runs on your own machine. Your portfolio and lot history stay in a local JSON file that never leaves the repo (it is gitignored).
+- **Cloud, if you want it.** The OpenAI-compatible endpoint works just as well, so the same agent can reason on a hosted model with no local setup.
+- **Two processes, one contract.** A FastAPI backend on port 8888 serves the agent and a small REST surface; a React and TypeScript frontend (Vite) on port 3000 streams the chat over server-sent events and proxies the API calls to the backend.
+- **One file in, a portfolio engine out.** Upload a broker CSV from the Portfolio tab and it parses into lots, or reset to the bundled sample so everything is tryable in one click.
+
+```text
+  plain-English question
+      |
+      v
+  FastAPI (:8888)  ->  LangGraph ReAct agent
+      |                   (in-memory checkpointer,
+      |                    streaming ChatOpenAI client)
+      v
+  11 tools
+      |
+  ├─ market:   price, history, ratios, news,
+  │            analyst calls, profile   -> Yahoo Finance (60s cache)
+  │
+  └─ portfolio: summary, diversification audit,
+               next buys, add lot       -> local portfolio.json
+                                             + analytics math
+      |
+      v
+  streamed Markdown answer  +  the same REST surface
+  (live valuation, sector breakdown, risk flags)
+```
+
+## Tech & approach
+
+**Python** backend on FastAPI and **LangGraph** for the ReAct loop, `yfinance` for live market data, **Ollama** for the local model (or any OpenAI-compatible endpoint), and a small REST surface for the portfolio. The frontend is **React** and **TypeScript** under Vite, so the chat streams in as Markdown and the lot ledger and risk view update from the same API. The analytics engine is a separate module from the agent, so the numbers are reproducible without a model in the loop.
+
+## What made it stick
+
+The model never does the portfolio math. The cost basis, the live valuation, the sector weights, and the risk flags are all computed deterministically, then handed to the agent as facts to reason about. That one boundary is the difference between a chatbot that can sound confident and wrong, and an assistant whose numbers you can check.
