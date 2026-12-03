@@ -3,12 +3,24 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import WorkChart from '../components/WorkChart.astro';
 import SignalBand from '../components/SignalBand.astro';
 import WorkTiers from '../components/WorkTiers.astro';
-import { ASK, EMAIL, RESUME_URL } from '../site';
+import { ASK, EMAIL, GITHUB, LINKEDIN, RESUME_URL } from '../site';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Spencer E. Anderson',
+  jobTitle: 'Data scientist',
+  url: 'https://about.spencer-anderson.com/',
+  email: `mailto:${EMAIL}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Vienna', addressCountry: 'AT' },
+  sameAs: [GITHUB, LINKEDIN],
+};
 ---
 <SiteLayout
   title="Spencer E. Anderson · Data scientist in Vienna"
   description="Data scientist in Vienna and former U.S. Navy intelligence analyst. AI agents, forecasting, data pipelines and dashboards, built in Python and SQL."
 >
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <section class="hero wrap" aria-labelledby="hero-title">
     <h1 id="hero-title">I turn complex data into decisions.</h1>
     <div class="hero-grid">
