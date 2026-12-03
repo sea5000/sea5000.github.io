@@ -3,8 +3,8 @@
 // on a red dot at the output, echoing the hero trace. A step can fork into
 // parallel branches. Screen readers get a plain numbered list.
 interface Step { title: string; note?: string; branches?: { title: string; note?: string }[] }
-interface Props { steps: Step[]; label: string }
-const { steps, label } = Astro.props;
+interface Props { steps: Step[]; label: string; /** The original text diagram, kept in a disclosure. */ source?: string }
+const { steps, label, source } = Astro.props;
 ---
 <figure class="flow-fig">
   <ol class="flow" aria-label={label}>
@@ -22,6 +22,12 @@ const { steps, label } = Astro.props;
       </li>
     ))}
   </ol>
+  {source && (
+    <details class="src">
+      <summary>Original text diagram</summary>
+      <pre tabindex="0">{source}</pre>
+    </details>
+  )}
 </figure>
 
 <style>
@@ -40,4 +46,7 @@ const { steps, label } = Astro.props;
   .branches { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
   @media (min-width: 640px) { .branches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .branches li { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-figure); background: var(--panel); border-left: 3px solid var(--mint); }
+  .src { margin-top: var(--space-5); font-size: var(--step--1); }
+  .src summary { cursor: pointer; color: var(--ink-2); font-weight: 600; }
+  .src pre { margin-top: var(--space-3); padding: var(--space-4); overflow-x: auto; background: var(--panel); border-radius: var(--radius-figure); font: 400 0.85rem/1.5 var(--font-mono, ui-monospace, monospace); }
 </style>

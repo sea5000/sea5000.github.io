@@ -74,7 +74,27 @@ The default is fully local, with a cloud option a config flip away:
     { title: 'Portfolio', note: 'Summary, diversification audit, next buys, add lot → local <code>portfolio.json</code> + analytics math' },
   ] },
   { title: 'Streamed Markdown answer', note: 'Plus the same REST surface: live valuation, sector breakdown, risk flags' },
-]} />
+]}
+  source={`  plain-English question
+      |
+      v
+  FastAPI (:8888)  ->  LangGraph ReAct agent
+      |                   (in-memory checkpointer,
+      |                    streaming ChatOpenAI client)
+      v
+  11 tools
+      |
+  ├─ market:   price, history, ratios, news,
+  │            analyst calls, profile   -> Yahoo Finance (60s cache)
+  │
+  └─ portfolio: summary, diversification audit,
+               next buys, add lot       -> local portfolio.json
+                                             + analytics math
+      |
+      v
+  streamed Markdown answer  +  the same REST surface
+  (live valuation, sector breakdown, risk flags)`}
+/>
 
 ## Tech & approach
 
