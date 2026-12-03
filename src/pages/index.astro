@@ -1,13 +1,11 @@
 ---
-// Temporary page exercising the foundations; replaced in P2.
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
+// Temporary page exercising components; replaced in P2.
+import SiteLayout from '../layouts/SiteLayout.astro';
 ---
-<BaseLayout title="Spencer E. Anderson · Data scientist" description="Data scientist in Vienna and former U.S. Navy intelligence analyst.">
+<SiteLayout title="Spencer E. Anderson · Data scientist" description="Data scientist in Vienna and former U.S. Navy intelligence analyst.">
   <div class="wrap section stack">
-    <ThemeToggle />
     <h1 style="font-size: var(--step-display); font-weight: 900; letter-spacing: -0.035em; line-height: 1">I turn complex data into decisions.</h1>
-    <div class="prose"><p>Foundations check: serif long-form text with <a href="#">a link</a> and <code>code</code>.</p></div>
-    <p>Public Sans interface text.</p>
+    <p style="display:flex;gap:1rem;flex-wrap:wrap"><a class="btn btn-primary" href="#">See the work</a><a class="btn btn-secondary" href="#">Secondary</a><a class="btn btn-quiet" href="#">Quiet</a></p>
+    <p><span class="chip">AI agent</span> <span class="chip" data-tone="mint">Forecasting</span> <span class="chip" data-tone="sun">ML system</span></p>
   </div>
-</BaseLayout>
+</SiteLayout>
