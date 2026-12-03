@@ -1,0 +1,75 @@
+---
+title: "BufferGuard"
+seoTitle: "BufferGuard · a cash-flow model that knows when to hold"
+description: "BufferGuard: a freelancer cash-flow advisor that puts a calibrated decision tree behind a typed contract, watches it for drift, and falls back to a simple rule when the model or a data feed breaks. Simulated on 1,200 freelancers."
+summary: "A cash-flow advisor for freelancers: a calibrated decision tree says Approve or Hold, four monitors watch it for drift, and a simple rule takes over when it breaks."
+lead: "A phone app for freelancers whose income arrives on irregular invoices. Before an optional purchase you tap “Can I afford this?” and it answers Approve or Hold. Most of the work went into everything around that answer: proving it beats simple rules, watching it once it ships, and falling back safely when it stops being right."
+question: "Will this purchase keep my balance above my cushion for the next 30 days?"
+kind: "ML system"
+tone: "mint"
+tier: "flagship"
+order: 2
+year: 2026
+yearLabel: "2026"
+role: "Co-developer, with a classmate"
+status: "Complete · simulated data · 59 of 59 tests pass"
+stack:
+  - "Python"
+  - "scikit-learn"
+  - "pandas"
+  - "NumPy"
+  - "matplotlib"
+  - "pytest"
+cover: "../../assets/img/bufferguard-monitoring_dashboard.png"
+coverAlt: "Twelve-week monitoring dashboard: input drift, wrong approvals, recall and calibration, with safe mode shaded from week 8"
+facts:
+  - value: "+37 pts"
+    label: "recall over the simple 30-day rule, at about the same 4% wrong-approval rate"
+  - value: "35%"
+    label: "fewer buffer breaches once safe mode took over in a simulated Q4 slowdown"
+  - value: "1,200"
+    label: "simulated freelancers"
+---
+
+import Figure from '../../components/Figure.astro';
+import bufferguard_monitoring_dashboard from '../../assets/img/bufferguard-monitoring_dashboard.png';
+import bufferguard_counterfactual_arms from '../../assets/img/bufferguard-counterfactual_arms.png';
+import bufferguard_calibration_curve from '../../assets/img/bufferguard-calibration_curve.png';
+
+## The problem
+
+Freelancers get paid on irregular invoices, Net-15 to Net-60, while rent, insurance and software bills land on fixed dates and quarterly taxes move with whatever came in. Dropping to zero means real overdraft fees ($35) and bounced-bill penalties ($30). Blocking a safe purchase for no reason has a cost too.
+
+So the app answers one question before an optional purchase: will the balance stay at or above a personal cushion (default $500) for the next 30 days? Approve or Hold. Every number on this page comes from a simulation of 1,200 freelancers; there is no real user data.
+
+## Start with an honest baseline
+
+Before adding any model, we wrote the simple rule a sensible person would use: balance minus the next 30 days of bills minus the purchase minus the cushion. If that is zero or more, approve. It runs in under a millisecond and needs no history, which also makes it the fallback when anything upstream breaks.
+
+A stronger version also counts open invoices when none of them are overdue. Both rules fail in the same places. They ignore invoices from clients who always pay on time, they miss quarterly tax, and a fixed rule gets worse as clients start paying later.
+
+## The model, kept small on purpose
+
+The intelligence is a shallow decision tree (depth 5) with a calibration step, so its probability means what it says. It can show the exact rule path behind an answer, in plain numbers, so a user can see why it said Hold. When it is unsure (between 20% and 80% likely safe) the app shows its reasoning and the user decides.
+
+On identical checks the tree approved far more safe purchases than the simple rule: recall up 37.29 points, with both systems near 4% wrong approvals, well under the 8% alarm line. Against the strongest tuned rule it stayed 12.11 points ahead on average and was ahead in all five random seeds.
+
+## Degrade safely
+
+Most of the project is about what happens after launch. Four dials watch the system: input drift (PSI), wrong approvals, missed safe purchases and calibration error. Drift is the leading signal; the outcome dials only settle four weeks later, when you know whether the balance actually held.
+
+<Figure src={bufferguard_monitoring_dashboard} alt="Four panels over 12 weeks: input drift crosses its alarm line in week 7, safe mode is shaded from week 8, wrong approvals peak near 14% in week 10 and fall to 3.3% by week 12, recall and calibration degrade during the drift" caption="The 12-week dashboard. Input drift breaches in week 7, two weeks before the outcome dials react, and safe mode takes over from week 8." />
+
+If drift or wrong approvals cross their lines, the on-call engineer is paged and the app steps down a ladder: a stricter approval threshold first, then the simple rule, and finally a fail-closed Hold if the banking data itself is broken. A fallback never shows a confidence it does not have.
+
+<Figure src={bufferguard_counterfactual_arms} alt="Two cumulative line charts over the Q4 drift window comparing four monitoring arms: binary safe mode and the graduated arm end well below no monitoring on buffer breaches, at the cost of more blocked safe purchases" caption="The same Q4 slowdown replayed four ways across five seeds. Switching to the simple rule cut buffer breaches from 479 to 310, at the cost of blocking more safe purchases." />
+
+That trade is the point of the chart: falling back protects the balance and gives up some access, and the report prices both sides before choosing.
+
+<Figure src={bufferguard_calibration_curve} alt="Calibration curve: the stable weeks follow the diagonal, while the drift weeks are badly overconfident, predicting 85.9% safe where only 54.2% were" caption="Why the model has to be watched: in stable weeks its 85.9% means 87.1%; under drift the same score meant 54.2%." />
+
+## Tech and approach
+
+Python with scikit-learn for the tree and calibrator, pandas and NumPy for the fleet simulation, matplotlib for the charts. The simulation uses strict time-based splits so nothing leaks from evaluation into training. A pytest suite checks every contract, the timeout and concurrency behavior, the monitors and the fallback ladder; all 59 tests pass.
+
+Built as a two-person project with a classmate.
