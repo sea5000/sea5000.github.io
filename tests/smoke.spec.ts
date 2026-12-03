@@ -36,8 +36,6 @@ for (const path of builtPaths()) {
 }
 
 test.describe('legacy URLs', () => {
-  // Enabled once the content migration lands (task M5).
-  test.skip(!process.env.CHECK_LEGACY, 'legacy URL check runs after migration');
   for (const path of LEGACY) {
     test(`${path} still resolves`, async ({ request }) => {
       expect((await request.get(path)).status()).toBe(200);
