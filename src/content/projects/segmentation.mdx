@@ -1,0 +1,62 @@
+---
+title: "Customer Segmentation"
+seoTitle: "Customer Segmentation · four kinds of credit-card customer, and a tool to place a new one"
+description: "A datathon team project: PCA and k-means split about 8,950 credit-card customers into four behavior segments, a random forest places new customers, and a Streamlit app lets you try it with sliders."
+summary: "PCA and k-means split about 8,950 credit-card customers into four behavior segments; a random forest and a Streamlit app place a new customer in one."
+lead: "A datathon team project on credit-card customer data. We reduced seventeen behavior columns with PCA, found four customer segments with k-means, and trained a random forest so a new customer can be placed in a segment from a few sliders."
+question: "What kinds of credit-card customer are in this data, and which kind is a new customer?"
+kind: "Segmentation"
+tone: "sun"
+tier: "more"
+order: 5
+year: 2025
+yearLabel: "2025"
+role: "Team project"
+status: "Complete · datathon entry"
+stack:
+  - "Python"
+  - "scikit-learn"
+  - "PCA"
+  - "k-means"
+  - "Streamlit"
+cover: "../../assets/img/segmentation-pca.png"
+coverAlt: "Scatter plot of customers on the first two principal components, colored by the four clusters, with cluster centers marked"
+coverPosition: "50% 50%"
+facts:
+  - value: "8,950"
+    label: "customers"
+  - value: "4"
+    label: "behavior segments"
+---
+
+import Figure from '../../components/Figure.astro';
+import segmentation_profiles from '../../assets/img/segmentation-profiles.png';
+import segmentation_importance from '../../assets/img/segmentation-importance.png';
+
+## The data
+
+About 8,950 credit-card customers, each described by seventeen behavior columns: balance, purchases split into one-off and installment, cash advances, how often each happens, credit limit, payments and tenure.
+
+## How it works
+
+1. Standardize the columns, then keep the principal components that explain 90% of the variance.
+2. Cluster customers on those components with k-means, four clusters.
+3. Train a random forest on the components to predict the cluster, so new customers can be placed without re-clustering everyone.
+4. Wrap the saved scaler, PCA and forest in a Streamlit app: move the sliders for a new customer and it names their segment.
+
+## The four segments
+
+<Figure src={segmentation_profiles} alt="Heatmap of the four clusters against seventeen features, each feature scaled from its lowest to its highest cluster" caption="Each column is scaled from the lowest cluster (blue) to the highest (red), so you can read which segment leads on what." />
+
+- **Cash-advance users:** the highest balances and the heaviest cash-advance use, with almost no purchases.
+- **Big spenders:** the most purchases of every kind, the highest limits and payments, and the most likely to pay in full.
+- **Quiet accounts:** low activity across the board on long-standing cards.
+- **Newer accounts:** the shortest tenure and the smallest balances and limits.
+
+<Figure src={segmentation_importance} alt="Bar chart of feature importances from the random forest, mapped back to the original columns" caption="Which original columns the forest leans on, mapped back from the principal components." />
+
+## Tech and approach
+
+Python with pandas, scikit-learn (StandardScaler, PCA, KMeans, RandomForestClassifier) and seaborn for the profile heatmaps; Streamlit for the app. The fitted scaler, PCA and model are saved, so the app loads them instead of retraining.
+
+Built with a datathon team.
