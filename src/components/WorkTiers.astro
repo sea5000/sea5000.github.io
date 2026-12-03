@@ -1,0 +1,31 @@
+---
+// Flagships, more work and archive, in tier order. Shared by Home and Work.
+import { getCollection } from 'astro:content';
+import FlagshipPanel from './FlagshipPanel.astro';
+import ProjectCard from './ProjectCard.astro';
+import ArchiveRow from './ArchiveRow.astro';
+import { getProjects } from '../lib/projects';
+
+interface Props { firstTitle: string; id?: string }
+const { firstTitle, id } = Astro.props;
+const flagships = await getProjects('flagship');
+const more = await getProjects('more');
+const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b.data.order);
+---
+<h2 id={id} class="sec-title">{firstTitle}</h2>
+<div class="flags">{flagships.map((p, i) => <FlagshipPanel project={p} flip={i % 2 === 1} />)}</div>
+
+<h2 class="sec-title sec-gap">More work</h2>
+<div class="cards">{more.map((p) => <ProjectCard project={p} />)}</div>
+
+<h2 class="sec-title sec-gap">Archive</h2>
+<ul class="archive">{archive.map((item) => <ArchiveRow item={item} />)}</ul>
+
+<style>
+  .sec-title { font: 900 var(--step-3)/1.1 var(--font-serif); letter-spacing: -0.02em; padding-top: var(--space-3); border-top: 4px solid var(--ink); }
+  .sec-gap { margin-top: var(--space-10); }
+  .flags { margin-top: var(--space-7); display: grid; gap: var(--space-8); }
+  .cards { margin-top: var(--space-7); display: grid; gap: var(--space-8) var(--space-7); }
+  @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .archive { margin-top: var(--space-5); list-style: none; padding: 0; }
+</style>

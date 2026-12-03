@@ -1,0 +1,17 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import WorkTiers from '../components/WorkTiers.astro';
+---
+<SiteLayout title="Work · Spencer E. Anderson" description="Case studies in AI agents, forecasting, data pipelines and dashboards, each opening with the question it answers.">
+  <div class="wrap section">
+    <h1>Work</h1>
+    <p class="standfirst">Each case study opens with the question the work answers, then shows how I got there. Flagships first, then more work, then the archive.</p>
+    <div class="tiers"><WorkTiers firstTitle="Flagships" /></div>
+  </div>
+</SiteLayout>
+
+<style>
+  h1 { font: 900 var(--step-4)/1 var(--font-serif); letter-spacing: -0.03em; }
+  .standfirst { margin-top: var(--space-4); font: 400 var(--step-1)/1.45 var(--font-serif); max-width: 46ch; color: var(--ink-2); }
+  .tiers { margin-top: var(--space-9); }
+</style>

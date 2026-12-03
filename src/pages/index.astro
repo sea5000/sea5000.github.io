@@ -1,17 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import WorkChart from '../components/WorkChart.astro';
 import SignalBand from '../components/SignalBand.astro';
-import FlagshipPanel from '../components/FlagshipPanel.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import ArchiveRow from '../components/ArchiveRow.astro';
-import { getProjects } from '../lib/projects';
+import WorkTiers from '../components/WorkTiers.astro';
 import { ASK, EMAIL, RESUME_URL } from '../site';
-
-const flagships = await getProjects('flagship');
-const more = await getProjects('more');
-const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b.data.order);
 ---
 <SiteLayout
   title="Spencer E. Anderson · Data scientist in Vienna"
@@ -36,20 +28,7 @@ const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b
   <SignalBand />
 
   <section id="work" class="wrap section" aria-labelledby="work-title">
-    <h2 id="work-title" class="sec-title">Selected work</h2>
-    <div class="flags">
-      {flagships.map((p, i) => <FlagshipPanel project={p} flip={i % 2 === 1} />)}
-    </div>
-
-    <h2 class="sec-title sec-gap">More work</h2>
-    <div class="cards">
-      {more.map((p) => <ProjectCard project={p} />)}
-    </div>
-
-    <h2 class="sec-title sec-gap">Archive</h2>
-    <ul class="archive">
-      {archive.map((item) => <ArchiveRow item={item} />)}
-    </ul>
+    <WorkTiers firstTitle="Selected work" id="work-title" />
   </section>
 </SiteLayout>
 
@@ -63,12 +42,6 @@ const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b
   .ask { margin-top: var(--space-5); padding-left: var(--space-4); border-left: 3px solid var(--mark-2); max-width: 40ch; }
   .ctas { margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
 
-  .sec-title { font: 900 var(--step-3)/1.1 var(--font-serif); letter-spacing: -0.02em; padding-top: var(--space-3); border-top: 4px solid var(--ink); }
-  .sec-gap { margin-top: var(--space-10); }
-  .flags { margin-top: var(--space-7); display: grid; gap: var(--space-8); }
-  .cards { margin-top: var(--space-7); display: grid; gap: var(--space-8) var(--space-7); }
-  @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .archive { margin-top: var(--space-5); list-style: none; padding: 0; }
 
   @media (prefers-reduced-motion: no-preference) {
     .standfirst span, .ask, .ctas { animation: rise var(--dur-4) var(--ease-out) both; }
