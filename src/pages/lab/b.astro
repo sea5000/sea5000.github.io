@@ -1,0 +1,48 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import HomeHero from '../../components/HomeHero.astro';
+import SignalBand from '../../components/SignalBand.astro';
+import WorkTiers from '../../components/WorkTiers.astro';
+import LabNote from '../../components/lab/LabNote.astro';
+---
+<SiteLayout title="Option B · Color blocks" description="Motion option B">
+  <LabNote option="B" name="Color blocks" />
+  <HomeHero />
+  <SignalBand />
+  <section class="wrap section opt-b"><WorkTiers firstTitle="Selected work" /></section>
+</SiteLayout>
+
+<style is:global>
+  /* Flagships: solid tone panels; the screenshot breaks out of the top edge. */
+  :is(main) .opt-b .flag { margin-top: var(--space-8); overflow: visible; }
+  :is(main) .opt-b .flag[data-tone="teal"] { background: var(--block); color: var(--on-block); --ink-2: var(--on-block-2); --teal: var(--mint); }
+  :is(main) .opt-b .flag[data-tone="sun"] { background: var(--sun); color: var(--on-accent); --ink-2: var(--on-accent); --teal: var(--on-accent); }
+  :is(main) .opt-b .flag[data-tone="mint"] { background: var(--mint); color: var(--on-accent); --ink-2: var(--on-accent); --teal: var(--on-accent); }
+  :is(main) .opt-b .flag .chip { --chip-bg: var(--paper); --chip-fg: var(--ink); }
+  :is(main) .opt-b .flag[data-tone="teal"] .chip { --chip-bg: var(--mint); --chip-fg: var(--on-accent); }
+  :is(main) .opt-b .flag-media { margin-top: calc(-1 * var(--space-9)); }
+  :is(main) .opt-b .flag-media img { box-shadow: 0 24px 48px -12px rgb(0 0 0 / .35); border: 0; rotate: -1.5deg; }
+  :is(main) .opt-b .flip .flag-media img { rotate: 1.5deg; }
+  :is(main) .opt-b .flag-title { font-size: var(--step-4); }
+
+  /* Cards: the cover sits on a tone mat, like a print. */
+  :is(main) .opt-b .card-media { padding: var(--space-5) var(--space-5) 0; border: 0; border-radius: var(--radius-panel) var(--radius-panel) 0 0; background: var(--flag-color); }
+  :is(main) .opt-b .card-media img { border-radius: 6px 6px 0 0; box-shadow: 0 -2px 16px rgb(0 0 0 / .12); }
+  :is(main) .opt-b .card:hover .card-media { translate: none; box-shadow: none; }
+
+  /* Section titles: a thick bar that grows in. */
+  :is(main) .opt-b .sec-title { border-top: 0; position: relative; padding-top: var(--space-5); font-size: var(--step-4); }
+  :is(main) .opt-b .sec-title::before { content: ""; position: absolute; top: 0; left: 0; width: 5rem; height: 10px; background: var(--signal); transform-origin: left; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(main) .opt-b .flag { transition: clip-path var(--dur-5) var(--ease-out); clip-path: inset(-20% 0 0 0 round var(--radius-panel)); }
+    :is(main) .opt-b .flag.pre:not(.in) { opacity: 1; translate: none; clip-path: inset(-20% 100% 0 0 round var(--radius-panel)); }
+    :is(main) .opt-b .flag-media img { transition: rotate var(--dur-5) var(--ease-spring), translate var(--dur-5) var(--ease-out), box-shadow var(--dur-3); transition-delay: 250ms; }
+    :is(main) .opt-b .flag.pre:not(.in) .flag-media img { rotate: -8deg; translate: 0 80px; }
+    :is(main) .opt-b .flag:hover .flag-media img { rotate: 0deg; translate: 0 -6px; box-shadow: 0 32px 56px -12px rgb(0 0 0 / .4); }
+    :is(main) .opt-b .card-media img { transition: translate var(--dur-3) var(--ease-out), rotate var(--dur-3) var(--ease-out); }
+    :is(main) .opt-b .card:hover .card-media img { translate: 0 -10px; rotate: -1deg; }
+    :is(main) .opt-b .sec-title::before { transition: transform var(--dur-5) var(--ease-out) 150ms; }
+    :is(main) .opt-b .sec-title.pre:not(.in)::before { transform: scaleX(0); }
+  }
+</style>

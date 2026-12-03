@@ -1,0 +1,16 @@
+---
+// Floating label so prototype pages are never mistaken for the real site.
+interface Props { option: string; name: string }
+const { option, name } = Astro.props;
+const all = [['A', 'Scroll-told chart'], ['B', 'Color blocks'], ['C', 'Signal trace']];
+---
+<nav class="lab-note" aria-label="Motion options">
+  <strong>Prototype {option}: {name}</strong>
+  {all.map(([o, n]) => <a href={`/lab/${o.toLowerCase()}.html`} aria-current={o === option ? 'page' : undefined}>{o}</a>)}
+  <a href="/">Current</a>
+</nav>
+<style>
+  .lab-note { position: fixed; z-index: 90; left: 50%; bottom: 16px; translate: -50% 0; display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+  .lab-note a { color: var(--paper); font-weight: 700; display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; }
+  .lab-note a[aria-current] { color: var(--sun); }
+</style>
