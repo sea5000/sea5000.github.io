@@ -150,6 +150,8 @@ const awards = [
   .skills { margin-top: var(--space-6); display: grid; gap: var(--space-7); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
   .skills h3 { margin-bottom: var(--space-3); }
   .quote { margin: var(--space-6) 0 0; padding: var(--space-6); background: var(--panel); border-left: 6px solid var(--mark-2); border-radius: 0 var(--radius-panel) var(--radius-panel) 0; }
-  blockquote { margin: 0; font: 400 var(--step-2)/1.4 var(--font-serif); max-width: 48ch; }
+  blockquote { margin: 0; font: 400 var(--step-1)/1.45 var(--font-serif); max-width: 48ch; }
+  @media (min-width: 760px) { blockquote { font-size: var(--step-2); line-height: 1.4; } }
+  @media (max-width: 480px) { .quote { padding: var(--space-5) var(--space-4); } }
   .quote figcaption { margin-top: var(--space-4); font-size: var(--step--1); color: var(--ink-2); }
 </style>
