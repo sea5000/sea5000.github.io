@@ -1,0 +1,101 @@
+/* Design tokens. Change values here; components read only these names.
+   Light is the default theme; [data-theme="dark"] on <html> swaps the color set. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces & ink */
+  --paper: #ffffff;
+  --panel: #f2f5f8;
+  --ink: #14213d;
+  --ink-2: #4a5568;
+  --rule: #cdd5df;
+
+  /* Brand */
+  --teal: #00756a;          /* links, primary fills (5.60:1 on paper) */
+  --teal-strong: #005c53;   /* hover */
+  --on-teal: #ffffff;
+  --block: #00463f;         /* full-bleed signal band */
+  --on-block: #e6fff8;
+  --on-block-2: #b5e8da;
+  --mint: #3ddbb4;
+  --sun: #ffc94a;
+  --on-accent: #14213d;     /* text on mint or sun */
+  --signal: #d7263d;        /* annotations, focus ring */
+
+  /* Chart marks (dataviz validator: all checks pass) */
+  --mark: #00897b;
+  --mark-2: #d7263d;
+  --mark-wash: #e1f2ef;
+
+  /* Type */
+  --font-serif: "Source Serif 4", "Source Serif 4 Fallback: Georgia", "Source Serif 4 Fallback: Times New Roman", Georgia, serif;
+  --font-sans: "Public Sans", "Public Sans Fallback", Arial, sans-serif;
+
+  --step--1: 0.8rem;     /* 14.4px caption */
+  --step-0: 1rem;        /* 18px body (root is 112.5%) */
+  --step-1: 1.25rem;     /* 22.5px lead */
+  --step-2: 1.5625rem;   /* 28px h3 */
+  --step-3: 1.953rem;    /* 35px h2 */
+  --step-4: clamp(2.44rem, 1.9rem + 2.2vw, 3.05rem);   /* h1: 44px to 55px */
+  --step-display: clamp(2.75rem, 1rem + 7.6vw, 7.5rem);
+
+  --leading-serif: 1.65;
+  --leading-sans: 1.55;
+  --leading-tight: 1.05;
+  --measure: 66ch;
+
+  /* Space (4px base, expressed at 18px root) */
+  --space-1: 0.222rem;  /* 4 */
+  --space-2: 0.444rem;  /* 8 */
+  --space-3: 0.667rem;  /* 12 */
+  --space-4: 0.889rem;  /* 16 */
+  --space-5: 1.333rem;  /* 24 */
+  --space-6: 1.778rem;  /* 32 */
+  --space-7: 2.667rem;  /* 48 */
+  --space-8: 3.556rem;  /* 64 */
+  --space-9: 5.333rem;  /* 96 */
+  --space-10: 7.111rem; /* 128 */
+
+  /* Layout */
+  --max: 1240px;
+  --gutter: clamp(20px, 4vw, 48px);
+
+  /* Shape */
+  --radius-figure: 2px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+  --offset: 12px;
+  --shadow-sheet: 0 8px 24px rgb(20 33 61 / 0.12);
+
+  /* Motion */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 560ms;
+  --dur-5: 900ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.098, 1.072 30.8%, 0.996 39.4%, 0.987 43.4%, 1.001 57.5%, 1);
+  --stagger: 60ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f1828;
+  --panel: #16223a;
+  --ink: #e9eef5;
+  --ink-2: #a9b4c4;
+  --rule: #2c3b55;
+  --teal: #4fd3be;
+  --teal-strong: #7ee2d2;
+  --on-teal: #06201c;
+  --block: #0d332e;
+  --on-block: #e6fff8;
+  --on-block-2: #a7d9cc;
+  --signal: #ff6b7a;
+  --mark: #2bb39f;
+  --mark-2: #f0596a;
+  --mark-wash: #143536;
+  --shadow-sheet: 0 8px 24px rgb(0 0 0 / 0.4);
+}
