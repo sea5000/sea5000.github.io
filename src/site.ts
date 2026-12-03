@@ -1,6 +1,7 @@
 // Site-wide facts. Every number here is sourced from the master résumé or existing site copy.
 export const EMAIL = 'mail@spencer-anderson.com';
-export const RESUME_URL = '/assets/Spencer_Anderson_Resume_Aug_2026.pdf';
+/** Current CV. The old Aug 2026 path still serves the same file for legacy links. */
+export const RESUME_URL = '/assets/Spencer_Anderson_CV.pdf';
 export const GITHUB = 'https://github.com/sea5000';
 export const LINKEDIN = 'https://www.linkedin.com/in/se-anderson/';
 
