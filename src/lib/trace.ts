@@ -15,13 +15,13 @@ export function samples(): Sample[] {
 }
 
 /**
- * Y value per sample. `lens` (0..1 in x) calms the noise around the pointer with
- * strength `s`; `time` moves the periodic part; `u` adds the string's displacement.
+ * Y value per sample. `lens` (0..1 in x) calms the noise around the pointer by
+ * `calm` (0..1); `time` moves the periodic part; `disp` adds the string's displacement.
  */
-export function traceYs(pts: Sample[], lens = 0.5, s = 0, time = 0, u?: ArrayLike<number>): number[] {
+export function traceYs(pts: Sample[], lens = 0.5, calm = 0, time = 0, disp?: ArrayLike<number>): number[] {
   return pts.map((p, i) => {
-    const k = 1 - s * Math.exp(-(((p.t - lens) / 0.09) ** 2));
-    return MID + p.env * k * (p.noise + 0.35 * Math.sin(p.phase + time)) + (u ? u[i] : 0);
+    const k = 1 - calm * Math.exp(-(((p.t - lens) / 0.09) ** 2));
+    return MID + p.env * k * (p.noise + 0.35 * Math.sin(p.phase + time)) + (disp ? disp[i] : 0);
   });
 }
 
