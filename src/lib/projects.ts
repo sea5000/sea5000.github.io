@@ -10,10 +10,11 @@ export async function getProjects(tier?: Tier): Promise<Project[]> {
   return all.sort((a, b) => rank[a.data.tier] - rank[b.data.tier] || a.data.order - b.data.order);
 }
 
-/** Flagship and more-work projects: the "shipped" set the WorkChart counts. */
+/** Flagship and more-work projects the WorkChart counts as shipped. Experiments (PlaneTracker) are left out. */
 export async function getShipped(): Promise<Project[]> {
-  return (await getProjects()).filter((p) => p.data.tier !== 'archive');
+  return (await getProjects()).filter((p) => p.data.tier !== 'archive' && p.data.kind !== 'Experiment');
 }
 
-export const href = (p: Project) => `/projects/${p.id}.html`;
+export const caseStudyPath = (id: string) => `/projects/${id}.html`;
+export const href = (p: Project) => caseStudyPath(p.id);
 export const toneVar = (tone: Project['data']['tone']) => `var(--${tone})`;
