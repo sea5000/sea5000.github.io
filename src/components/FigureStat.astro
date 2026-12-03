@@ -3,7 +3,8 @@
 // up the numeric part when it scrolls into view (reduced motion: static).
 interface Props { value: string; label: string }
 const { value, label } = Astro.props;
-const m = value.match(/^(\D*)([\d,.]+)(.*)$/);
+// Only plain figures count up; names ("S&P 500") and ordinals ("2nd") stay as written.
+const m = value.match(/^([^A-Za-z\d]*)([\d,.]+)(?!st|nd|rd|th)(.*)$/);
 ---
 <div class="stat">
   <p class="stat-value" data-count={m ? m[2].replace(/,/g, '') : undefined} data-prefix={m?.[1]} data-suffix={m?.[3]}>{value}</p>
@@ -12,6 +13,6 @@ const m = value.match(/^(\D*)([\d,.]+)(.*)$/);
 
 <style>
   .stat { border-top: 3px solid currentColor; padding-top: var(--space-3); }
-  .stat-value { font: 900 var(--step-4)/1 var(--font-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat-value { font: 900 var(--step-4)/1 var(--font-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stat-label { margin-top: var(--space-2); font-size: var(--step--1); line-height: 1.4; max-width: 18ch; color: var(--stat-label, var(--ink-2)); }
 </style>
