@@ -1,9 +1,10 @@
-# Builds the Astro site and deploys it to GitHub Pages.
-# Not active yet: it only runs when started by hand. To switch over, set
-# Settings > Pages > Source to "GitHub Actions" and add `push: branches: [main]`.
+# Builds the Astro site and deploys it to GitHub Pages on every push to main.
+# Settings > Pages > Source must be "GitHub Actions".
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
