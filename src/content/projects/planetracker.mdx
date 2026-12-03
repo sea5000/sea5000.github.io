@@ -1,0 +1,44 @@
+---
+title: "PlaneTracker"
+seoTitle: "PlaneTracker · finding where you are from the sound of a passing plane"
+description: "PlaneTracker: a real-time engine that detects the Doppler signature of an aircraft in ambient audio and narrows down the listener's location by matching it against every live ADS-B flight."
+summary: "Hear a plane, find yourself: a Doppler detector picks a passing aircraft out of ambient audio, and a Bayesian heatmap narrows down where the listener is by matching it against every live flight."
+lead: "A real-time engine that listens for a passing aircraft, measures the Doppler sweep of its engine tone, and then works backwards: which of the thousands of flights in the air right now could have produced that sound, and where would you have to be standing to hear it?"
+question: "From the sound of one passing plane and the live flight feeds, where is the listener?"
+kind: "Signal processing"
+tone: "teal"
+tier: "flagship"
+order: 3
+year: 2026
+yearLabel: "2026"
+role: "Solo developer"
+status: "In development · runs locally"
+stack:
+  - "Python"
+  - "NumPy"
+  - "Signal processing"
+  - "OpenSky API"
+  - "Leaflet"
+cover: "../../assets/img/planetracker-map.png"
+coverAlt: "PlaneTracker's live world map with about 10,700 aircraft plotted, beside a control panel showing the audio waterfall with a detected Doppler curve"
+facts:
+  - value: "10,756"
+    label: "live flights matched against in the demo run"
+  - value: "3"
+    label: "live ADS-B feeds: OpenSky, Flightradar24, adsb.fi"
+---
+
+## How it works
+
+1. **Listen.** Audio comes in at 16 kHz from a microphone or a replayed file. A spectrogram (the waterfall in the panel) tracks the engine tone over time.
+2. **Detect the flyover.** As a plane passes, its tone slides down. The detector estimates the base tone, the moment of closest approach, the plane's speed and how far away it passed, with sub-bin peak tracking so quiet, distant flights still register.
+3. **Ask who it could have been.** Live ADS-B feeds report thousands of aircraft positions. For candidate ground points near each flight, the engine synthesizes the Doppler curve a listener there would have heard, accounting for the time sound takes to travel, and scores it against the real spectrogram.
+4. **Narrow it down.** A Bayesian heatmap keeps the score for every candidate zone and updates as new evidence arrives. Silence counts too: a plane that should have been audible and wasn't makes its nearby zones less likely.
+
+## The demo
+
+The screenshot is a simulation run: a synthetic flyover played into the detector while the engine watched 10,756 real flights from the OpenSky feed. It picked up the flyover at about 137 Hz and 61 m/s and drew 150 candidate zones. One plane is rarely enough to converge; each further flyover narrows the map.
+
+## Tech and approach
+
+Python throughout, with NumPy for the signal processing and the vectorized candidate grid. A small web server pushes state to a Leaflet map, a canvas waterfall and a searchable live-aircraft list. Flight data comes from OpenSky (OAuth2, with a quota tracker), Flightradar24 or adsb.fi, switchable live. A terrain elevation provider adjusts ground heights for the distance math.
