@@ -11,3 +11,10 @@ critique.md
 .claude/
 .agents/
 skills-lock.json
+
+# build
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
