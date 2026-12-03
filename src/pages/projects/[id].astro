@@ -1,24 +1,106 @@
 ---
-// Case-study template (P4). Provisional body; components land in C9.
-import { getCollection, render } from 'astro:content';
+// Case-study template (P4): header, facts, cover, the question, body, prev/next.
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import FigureStat from '../../components/FigureStat.astro';
+import { getProjects, href, toneVar } from '../../lib/projects';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects', (p) => !p.data.draft);
-  return projects.map((p) => ({ params: { id: p.id }, props: { project: p } }));
+  const all = await getProjects();
+  return all.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, prev: all[i - 1], next: all[i + 1] },
+  }));
 }
-const { project } = Astro.props;
+const { project, prev, next } = Astro.props;
 const { Content } = await render(project);
 const d = project.data;
+const links = [
+  d.links.source && { label: 'Source code', href: d.links.source },
+  d.links.live && { label: 'Live site', href: d.links.live },
+  ...(d.links.extra ?? []),
+].filter(Boolean) as { label: string; href: string }[];
 ---
-<SiteLayout title={d.seoTitle} description={d.description} image={d.cover?.src}>
-  <article class="wrap section">
-    <header class="stack">
-      <p class="kind">{d.kind}</p>
+<SiteLayout title={`${d.seoTitle} · Spencer E. Anderson`} description={d.description} image={d.cover?.src} imageAlt={d.coverAlt}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class="case" style={`--flag-color:${toneVar(d.tone)}`}>
+    <header class="wrap case-head">
+      <p><span class="chip" data-tone={d.tone}>{d.kind}</span></p>
       <h1>{d.title}</h1>
       <p class="lead">{d.lead}</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>{d.role}</dd></div>
+        <div><dt>Year</dt><dd>{d.yearLabel}</dd></div>
+        <div><dt>Status</dt><dd>{d.status}</dd></div>
+        <div><dt>Stack</dt><dd>{d.stack.join(', ')}</dd></div>
+      </dl>
+      {links.length > 0 && (
+        <p class="links">
+          {links.map((l, i) => <a class:list={['btn', i === 0 ? 'btn-primary' : 'btn-secondary']} href={l.href} rel="noopener">{l.label}</a>)}
+        </p>
+      )}
     </header>
-    <div class="prose"><Content components={{ pre: CodeBlock }} /></div>
+
+    {d.cover && (
+      <div class="wrap cover">
+        <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[640, 960, 1280, 1920]} sizes="(min-width: 1340px) 1240px, 92vw" loading="eager" fetchpriority="high" style={`object-position:${d.coverPosition};view-transition-name:cover-${project.id}`} />
+      </div>
+    )}
+
+    <div class="wrap glance">
+      <section class="question" aria-labelledby="q-title">
+        <h2 id="q-title">The question</h2>
+        <p>{d.question}</p>
+        {d.decision && <p class="decision">{d.decision}</p>}
+      </section>
+      {d.facts.length > 0 && (
+        <section class="facts" aria-label="At a glance">
+          {d.facts.map((f) => <FigureStat {...f} />)}
+        </section>
+      )}
+    </div>
+
+    <div class="wrap"><div class="prose body"><Content components={{ pre: CodeBlock }} /></div></div>
+
+    <nav class="wrap pn" aria-label="More projects">
+      {prev ? <a class="pn-prev" href={href(prev)}><span>Previous</span>{prev.data.title}</a> : <span></span>}
+      {next ? <a class="pn-next" href={href(next)}><span>Next</span>{next.data.title}</a> : <a class="pn-next" href="/projects.html"><span>Back to</span>All work</a>}
+    </nav>
   </article>
+  <Lightbox />
 </SiteLayout>
+
+<style>
+  .case-head { padding-top: var(--space-8); }
+  h1 { margin-top: var(--space-4); font: 900 var(--step-4)/1 var(--font-serif); letter-spacing: -0.03em; max-width: 20ch; }
+  .lead { margin-top: var(--space-5); font: 400 var(--step-1)/1.5 var(--font-serif); max-width: 60ch; }
+  .meta { margin-top: var(--space-7); display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+  .meta dt { font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
+  .meta dd { margin: var(--space-1) 0 0; }
+  .links { margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .cover { margin-top: var(--space-8); }
+  .cover img { width: 100%; height: auto; max-height: 75vh; object-fit: cover; border-radius: var(--radius-figure); border: 1px solid var(--rule); box-shadow: var(--offset) var(--offset) 0 var(--flag-color); }
+  .glance { margin-top: var(--space-9); display: grid; gap: var(--space-7); }
+  @media (min-width: 900px) { .glance { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  .question { background: var(--panel); border-left: 6px solid var(--flag-color); padding: var(--space-6); border-radius: 0 var(--radius-panel) var(--radius-panel) 0; }
+  .question h2 { font: 700 var(--step--1) var(--font-sans); color: var(--ink-2); }
+  .question p { margin-top: var(--space-3); font: 700 var(--step-2)/1.25 var(--font-serif); }
+  .question .decision { font-weight: 400; font-size: var(--step-1); }
+  .facts { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-content: start; }
+  .body { margin-top: var(--space-9); }
+  .pn { margin-top: var(--space-10); padding-bottom: var(--space-9); display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .pn a { display: block; padding-top: var(--space-3); border-top: 4px solid var(--ink); font: 800 var(--step-2)/1.2 var(--font-serif); color: var(--ink); text-decoration: none; }
+  .pn a:hover { text-decoration: underline; text-decoration-color: var(--signal); }
+  .pn span { display: block; font: 600 var(--step--1) var(--font-sans); color: var(--ink-2); margin-bottom: var(--space-1); }
+  .pn-next { text-align: right; }
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: var(--signal); transform: scaleX(0); transform-origin: left; z-index: 100; display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .progress { display: block; animation: progress linear both; animation-timeline: scroll(root); }
+    }
+  }
+  @keyframes progress { to { transform: scaleX(1); } }
+</style>
