@@ -30,10 +30,10 @@ facts:
 
 ## How it works
 
-1. **Listen.** Audio comes in at 16 kHz from a microphone or a replayed file. A spectrogram (the waterfall in the panel) tracks the engine tone over time.
-2. **Detect the flyover.** As a plane passes, its tone slides down. The detector estimates the base tone, the moment of closest approach, the plane's speed and how far away it passed, with sub-bin peak tracking so quiet, distant flights still register.
-3. **Ask who it could have been.** Live ADS-B feeds report thousands of aircraft positions. For candidate ground points near each flight, the engine synthesizes the Doppler curve a listener there would have heard, accounting for the time sound takes to travel, and scores it against the real spectrogram.
-4. **Narrow it down.** A Bayesian heatmap keeps the score for every candidate zone and updates as new evidence arrives. Silence counts too: a plane that should have been audible and wasn't makes its nearby zones less likely.
+1. Audio comes in at 16 kHz from a microphone or a replayed file. A spectrogram (the waterfall in the panel) tracks the engine tone over time.
+2. As a plane passes, its tone slides down. The detector estimates the base tone, the moment of closest approach, the plane's speed and how far away it passed, with sub-bin peak tracking so quiet, distant flights still register.
+3. Live ADS-B feeds report thousands of aircraft positions. For candidate ground points near each flight, the engine synthesizes the Doppler curve a listener there would have heard, accounting for the time sound takes to travel, and scores it against the real spectrogram.
+4. A Bayesian heatmap keeps the score for every candidate zone and updates as new evidence arrives. Silence counts too: a plane that should have been audible and wasn't makes its nearby zones less likely.
 
 ## The demo
 
