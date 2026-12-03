@@ -2,8 +2,10 @@
 // Noise decays left to right into a clean line that ends at the decision dot.
 export const W = 1200, H = 120, MID = 70, N = 240;
 
+export type Sample = { t: number; env: number; noise: number; phase: number };
+
 /** Seeded noise samples (stable between builds) and the decay envelope. */
-export function samples() {
+export function samples(): Sample[] {
   let seed = 7;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
   return Array.from({ length: N + 1 }, (_, i) => {
@@ -13,15 +15,23 @@ export function samples() {
 }
 
 /**
- * Path for the trace. `lens` (0..1 in x) cleans the signal around the pointer
- * with strength `s`; `time` gently moves the periodic part.
+ * Y value per sample. `lens` (0..1 in x) calms the noise around the pointer with
+ * strength `s`; `time` moves the periodic part; `u` adds the string's displacement.
  */
-export function tracePath(pts: ReturnType<typeof samples>, lens = 0.5, s = 0, time = 0): string {
-  let d = '';
-  for (const p of pts) {
+export function traceYs(pts: Sample[], lens = 0.5, s = 0, time = 0, u?: ArrayLike<number>): number[] {
+  return pts.map((p, i) => {
     const k = 1 - s * Math.exp(-(((p.t - lens) / 0.09) ** 2));
-    const y = MID + p.env * k * (p.noise + 0.35 * Math.sin(p.phase + time));
-    d += `${d ? ' L' : 'M'}${(p.t * W).toFixed(1)},${y.toFixed(1)}`;
+    return MID + p.env * k * (p.noise + 0.35 * Math.sin(p.phase + time)) + (u ? u[i] : 0);
+  });
+}
+
+/** SVG path through samples `from`..`to` (inclusive). */
+export function pathFrom(ys: number[], from = 0, to = ys.length - 1): string {
+  let d = '';
+  for (let i = Math.max(0, from); i <= Math.min(to, ys.length - 1); i++) {
+    d += `${d ? ' L' : 'M'}${((i / N) * W).toFixed(1)},${ys[i].toFixed(1)}`;
   }
   return d;
 }
+
+export const tracePath = (pts: Sample[]) => pathFrom(traceYs(pts));

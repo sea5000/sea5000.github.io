@@ -47,7 +47,7 @@ let i = 0;
       <span class="wc-bar wc-degree" style={`--a:${pct(x(degree.from))};--b:${pct(x(degree.to))}`}></span>
       <span class="wc-note" style={`--x:var(--now)`}>
         <span class="wc-pin" aria-hidden="true"></span>
-        <span class="wc-note-text">Dean's List twice · leading the student team behind an AI learning tool used by a class of 80 to 90</span>
+        <span class="wc-note-text">Dean's List twice · graduating fall 2027</span>
       </span>
       </div>
     </div>
@@ -108,6 +108,10 @@ let i = 0;
   .wc-dot[data-tone="sun"] { background: var(--sun); }
   .wc-dot[data-tone="mint"] { background: var(--mint); }
   .wc-dot:hover, .wc-dot:focus-visible { scale: 1.2; }
+  /* Rows, columns and (while their pop-in holds a transform) list items each form a
+     stacking context, so lift every level that holds the active dot. */
+  .wc-projects, .wc-col li { position: relative; }
+  :is(.wc-projects, .wc-col, .wc-col li):has(.wc-dot:is(:hover, :focus-visible)) { z-index: 10; }
   .wc-tip {
     position: absolute; z-index: 5; bottom: calc(100% + 8px); left: 50%; translate: -50% 4px; width: max-content; max-width: 16rem;
     padding: var(--space-2) var(--space-3); border-radius: 6px; background: var(--ink); color: var(--paper);

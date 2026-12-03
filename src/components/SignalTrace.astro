@@ -1,7 +1,7 @@
 ---
 // Hero motif: noise that settles into a clean line ending at a red decision dot.
-// Draws on load; a pulse travels it every few seconds. On desktop the line
-// answers the pointer: noise near it resolves, then returns when it leaves.
+// Draws on load; a pulse travels it every few seconds. On desktop the line is a
+// plucked string: the pointer pushes it, and crossing it sends a shock to the dot.
 import { H, W, samples, tracePath } from '../lib/trace';
 const d = tracePath(samples());
 ---
@@ -14,38 +14,103 @@ const d = tracePath(samples());
 </div>
 
 <script>
-  import { samples, tracePath } from '../lib/trace';
+  import { H, N, samples, traceYs, pathFrom } from '../lib/trace';
 
+  // Desktop only: the line behaves like a plucked string. Moving the pointer
+  // near it pushes it; cutting across it fires a shock that runs to the dot.
   const el = document.querySelector<HTMLElement>('.trace');
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
   if (el && fine && motion) {
-    const paths = el.querySelectorAll('path');
+    const line = el.querySelector<SVGPathElement>('.trace-line')!;
+    const pulse = el.querySelector<SVGPathElement>('.trace-pulse')!;
+    const dot = el.querySelector<HTMLElement>('.trace-dot')!;
     const hero = el.closest('section') ?? el;
     const pts = samples();
-    let lens = 0.5, target = 0.5, s = 0, sTarget = 0, raf = 0, visible = true;
+    const u = new Float32Array(N + 1), v = new Float32Array(N + 1);
+    let shocks: number[] = [];
+    let ys = traceYs(pts);
+    let lens = 0.5, target = 0.5, s = 0, sTarget = 0;
+    let raf = 0, visible = true, live = false, lastShock = 0, idleShock = 0;
+    let prev: { x: number; y: number; side: number; t: number } | null = null;
     const t0 = performance.now();
 
+    const fire = (at: number, now: number) => {
+      if (now - lastShock < 220 || shocks.length > 3) return;
+      lastShock = idleShock = now;
+      shocks.push(Math.min(0.95, Math.max(0, at)));
+    };
+
+    const step = () => {
+      // Damped string, right end pinned at the dot.
+      for (let i = 1; i < N; i++) v[i] = (v[i] + 0.3 * (u[i - 1] + u[i + 1] - 2 * u[i]) - 0.012 * u[i]) * 0.97;
+      for (let i = 1; i < N; i++) u[i] = Math.max(-40, Math.min(40, u[i] + v[i]));
+    };
+
     const frame = (now: number) => {
+      if (now - idleShock > 7000) fire(0, now);
       lens += (target - lens) * 0.12;
       s += (sTarget - s) * 0.08;
-      const d = tracePath(pts, lens, s, (now - t0) / 1400);
-      paths.forEach((p) => p.setAttribute('d', d));
+      step(); step();
+      ys = traceYs(pts, lens, s, (now - t0) / 1400, u);
+      line.setAttribute('d', pathFrom(ys));
+
+      // Shocks speed up as they go, kick the string, and ping the dot on arrival.
+      let d = '';
+      shocks = shocks.map((p) => p + 0.004 + p * 0.012).filter((p) => {
+        const i = Math.round(p * N);
+        if (i < N) {
+          // The shock lifts the line as it passes.
+          for (let j = Math.max(1, i - 6); j < Math.min(N, i + 6); j++) v[j] -= 0.9 * Math.exp(-(((j - i) / 3) ** 2));
+          d += pathFrom(ys, i - 16, i) + ' ';
+          return true;
+        }
+        dot.animate(
+          [{ scale: 1 }, { scale: 1.5, offset: 0.3 }, { scale: 1 }],
+          { duration: 560, easing: 'cubic-bezier(.34,1.56,.64,1)' },
+        );
+        dot.classList.remove('hit'); void dot.offsetWidth; dot.classList.add('hit');
+        return false;
+      });
+      pulse.setAttribute('d', d);
       raf = visible ? requestAnimationFrame(frame) : 0;
     };
-    const start = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
+    const start = () => { if (live && !raf && visible) raf = requestAnimationFrame(frame); };
 
     hero.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();
-      target = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-      // Strongest when the pointer is near the line, fading over ~300px.
-      sTarget = Math.max(0, 1 - Math.abs(e.clientY - (r.top + r.height / 2)) / 300);
+      const tx = (e.clientX - r.left) / r.width;
+      target = Math.min(1, Math.max(0, tx));
+      const i = Math.round(target * N);
+      const lineY = r.top + (ys[i] / H) * r.height;
+      const dist = e.clientY - lineY;
+      sTarget = 0.6 * Math.max(0, 1 - Math.abs(dist) / 300);
+      const now = performance.now();
+      if (prev && tx >= 0 && tx <= 1) {
+        const dt = Math.max(8, now - prev.t);
+        const vy = (e.clientY - prev.y) / dt; // px per ms
+        // Push the string near the pointer, strongest within ~90px of the line.
+        const near = Math.max(0, 1 - Math.abs(dist) / 90);
+        if (near > 0) {
+          for (let j = Math.max(1, i - 12); j < Math.min(N, i + 12); j++) {
+            v[j] += vy * 4 * near * Math.exp(-(((j - i) / 5) ** 2));
+          }
+        }
+        const side = Math.sign(dist);
+        if (side && prev.side && side !== prev.side && Math.abs(e.clientY - prev.y) < 160) fire(target, now);
+      }
+      prev = { x: e.clientX, y: e.clientY, side: Math.sign(dist), t: now };
       start();
     });
-    hero.addEventListener('pointerleave', () => { sTarget = 0; });
+    hero.addEventListener('pointerleave', () => { sTarget = 0; prev = null; });
+    hero.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a, button')) return;
+      const r = el.getBoundingClientRect();
+      fire((e.clientX - r.left) / r.width, performance.now());
+    });
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(el);
-    // Start breathing once the draw-in has finished.
-    setTimeout(start, 2000);
+    // Take over from the CSS loop once the draw-in has finished.
+    setTimeout(() => { live = true; el.classList.add('live'); idleShock = performance.now() - 5000; start(); }, 2200);
   }
 </script>
 
@@ -62,6 +127,10 @@ const d = tracePath(samples());
     .trace-dot { scale: 0; animation: pop var(--dur-4) var(--ease-spring) 1.8s forwards, ping 6s ease-out 3s infinite; }
     .trace-pulse { animation: pulse 6s var(--ease-in-out) 2.4s infinite; }
   }
+  /* Script-driven mode: the pulse path holds only the live shock segments. */
+  .live .trace-pulse { animation: none; opacity: 1; stroke-dasharray: none; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sun) 70%, transparent)); }
+  .live .trace-dot { animation: none; scale: 1; }
+  .live .trace-dot.hit { animation: ping 1.2s ease-out; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes pop { to { scale: 1; } }
   @keyframes pulse { 0% { opacity: 1; stroke-dashoffset: 0.06; } 55% { opacity: 1; stroke-dashoffset: -0.97; } 56%, 100% { opacity: 0; stroke-dashoffset: -0.97; } }
