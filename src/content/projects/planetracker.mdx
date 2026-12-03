@@ -1,18 +1,18 @@
 ---
 title: "PlaneTracker"
 seoTitle: "PlaneTracker · finding where you are from the sound of a passing plane"
-description: "PlaneTracker: a real-time engine that detects the Doppler signature of an aircraft in ambient audio and narrows down the listener's location by matching it against every live ADS-B flight."
-summary: "Hear a plane, find yourself: a Doppler detector picks a passing aircraft out of ambient audio, and a Bayesian heatmap narrows down where the listener is by matching it against every live flight."
-lead: "A real-time engine that listens for a passing aircraft, measures the Doppler sweep of its engine tone, and then works backwards: which of the thousands of flights in the air right now could have produced that sound, and where would you have to be standing to hear it?"
-question: "From the sound of one passing plane and the live flight feeds, where is the listener?"
-kind: "Signal processing"
+description: "PlaneTracker: an experimental engine that looks for the Doppler signature of a passing aircraft in audio and tries to narrow down the listener's location against live ADS-B flights. Works on simulated audio; not yet on real recordings."
+summary: "An experiment in locating a listener from the sound of a passing plane, matched against live flight feeds. The pipeline runs end to end on simulated audio; real recordings don't work yet."
+lead: "An experimental engine that listens for a passing aircraft, measures the Doppler sweep of its engine tone, and then works backwards: which of the thousands of flights in the air right now could have produced that sound, and where would you have to be standing to hear it?"
+question: "Could the sound of a passing plane, matched against live flight feeds, tell you where you are?"
+kind: "Experiment"
 tone: "teal"
-tier: "flagship"
-order: 3
+tier: "more"
+order: 6
 year: 2026
 yearLabel: "2026"
 role: "Solo developer"
-status: "In development · runs locally"
+status: "Prototype · works on simulated audio, not yet on real recordings"
 stack:
   - "Python"
   - "NumPy"
@@ -35,9 +35,11 @@ facts:
 3. Live ADS-B feeds report thousands of aircraft positions. For candidate ground points near each flight, the engine synthesizes the Doppler curve a listener there would have heard, accounting for the time sound takes to travel, and scores it against the real spectrogram.
 4. A Bayesian heatmap keeps the score for every candidate zone and updates as new evidence arrives. Silence counts too: a plane that should have been audible and wasn't makes its nearby zones less likely.
 
-## The demo
+## Where it stands
 
-The screenshot is a simulation run: a synthetic flyover played into the detector while the engine watched 10,756 real flights from the OpenSky feed. It picked up the flyover at about 137 Hz and 61 m/s and drew 150 candidate zones. One plane is rarely enough to converge; each further flyover narrows the map.
+It is a prototype. The whole pipeline runs, but I haven't got it to work on real recordings yet; the detections so far come from simulated audio.
+
+The screenshot is a simulation run: a synthetic flyover played into the detector while the engine watched 10,756 real flights from the OpenSky feed. It picked up the flyover at about 137 Hz and 61 m/s and drew 150 candidate zones. In the design, each further flyover narrows the map; that is the part real recordings still have to prove.
 
 ## Tech and approach
 
