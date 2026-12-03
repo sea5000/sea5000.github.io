@@ -1,7 +1,8 @@
 ---
 // Full-bleed closing band: the ask, then the two ways to act on it.
 import CopyEmail from './CopyEmail.astro';
-import { ASK, RESUME_URL } from '../site';
+import ResumeLink from './ResumeLink.astro';
+import { ASK } from '../site';
 ---
 <section class="contact-band" aria-labelledby="contact-title">
   <div class="wrap inner">
@@ -11,7 +12,7 @@ import { ASK, RESUME_URL } from '../site';
     </div>
     <div class="actions">
       <CopyEmail variant="primary" />
-      <a class="btn btn-secondary" href={RESUME_URL} target="_blank" rel="noopener">Download résumé <span class="visually-hidden">(PDF, opens in a new tab)</span></a>
+      <ResumeLink class="btn btn-secondary" label="Download résumé" />
     </div>
   </div>
 </section>

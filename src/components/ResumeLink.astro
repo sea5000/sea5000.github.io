@@ -1,0 +1,7 @@
+---
+// The résumé PDF link: opens in a new tab and says so to screen readers.
+import { RESUME_URL } from '../site';
+interface Props { class?: string; label?: string }
+const { class: cls, label = 'Résumé' } = Astro.props;
+---
+<a class={cls} href={RESUME_URL} target="_blank" rel="noopener">{label}<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>

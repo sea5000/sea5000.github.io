@@ -2,7 +2,8 @@
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import portrait from '../assets/img/SA_ProfilePic.jpg';
-import { EMAIL, GITHUB, LINKEDIN, RESUME_URL } from '../site';
+import ResumeLink from '../components/ResumeLink.astro';
+import { EMAIL, GITHUB, LINKEDIN } from '../site';
 
 // Experience and awards keep the impact; unit names, exercise names and
 // role-specific military terms stay off the site (see REDESIGN_PLAN.md).
@@ -66,7 +67,7 @@ const awards = [
           <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
           <li><a href={LINKEDIN} rel="me">LinkedIn</a></li>
           <li><a href={GITHUB} rel="me">GitHub</a></li>
-          <li><a href={RESUME_URL} target="_blank" rel="noopener">Résumé<span class="visually-hidden"> (PDF, opens in a new tab)</span></a></li>
+          <li><ResumeLink /></li>
         </ul>
       </div>
       <Image class="portrait" src={portrait} alt="Spencer Anderson" widths={[280, 560]} sizes="280px" loading="eager" />
@@ -129,11 +130,10 @@ const awards = [
 <style>
   .intro { display: grid; gap: var(--space-7); align-items: start; }
   @media (min-width: 900px) { .intro { grid-template-columns: minmax(0, 1fr) 280px; } }
-  h1 { font: 900 var(--step-4)/1 var(--font-serif); letter-spacing: -0.03em; }
   .where { margin-top: var(--space-3); color: var(--ink-2); }
   .bio { margin-top: var(--space-5); font: 400 var(--step-1)/1.5 var(--font-serif); max-width: 52ch; }
   .contact { margin-top: var(--space-5); list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
-  .contact a { display: inline-block; padding-block: 0.4em; }
+  .contact :global(a) { display: inline-block; padding-block: 0.4em; }
   .portrait { width: 100%; max-width: 280px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-figure); box-shadow: var(--offset) var(--offset) 0 var(--mint); }
   section { margin-top: var(--space-10); }
   h2 { font: 900 var(--step-3)/1.1 var(--font-serif); letter-spacing: -0.02em; padding-top: var(--space-3); border-top: 4px solid var(--ink); }
