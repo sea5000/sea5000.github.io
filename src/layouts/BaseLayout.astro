@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import Fonts from '../components/Fonts.astro';
+import ThemeScript from '../components/ThemeScript.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path to an OG image in /public, or an absolute URL. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description,
+  image = '/og-default.png',
+  imageAlt = 'Spencer E. Anderson, data scientist in Vienna',
+  type = 'website',
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://about.spencer-anderson.com');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(image, site).href;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1828" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Spencer E. Anderson" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Fonts />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot name="header" />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>
+
+<style is:global>
+  /* Native cross-document view transitions; browsers without support navigate normally. */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+
+  .skip-link {
+    position: absolute; left: var(--space-4); top: -100px; z-index: 100;
+    background: var(--ink); color: var(--paper);
+    padding: var(--space-3) var(--space-5); border-radius: var(--radius-pill);
+    font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: var(--space-4); color: var(--paper); }
+  main:focus { outline: none; }
+
+  /* Layout primitives */
+  .wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+  .stack > * + * { margin-top: var(--stack, var(--space-5)); }
+  .grid { display: grid; gap: var(--grid-gap, var(--space-6)); grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); }
+  .section { padding-block: var(--space-9); }
+</style>
