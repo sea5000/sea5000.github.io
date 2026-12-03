@@ -4,7 +4,7 @@ interface Props { item: CollectionEntry<'archive'> }
 const d = Astro.props.item.data;
 const local = d.project ? `/projects/${d.project.id}.html` : undefined;
 ---
-<li class="row">
+<li class="row" data-reveal style="--rise:8px">
   <h3 class="row-title"><a href={local ?? d.href}>{d.title}</a></h3>
   <p class="row-summary">{d.summary}</p>
   <p class="row-meta">

@@ -73,7 +73,7 @@ const awards = [
     </header>
 
     <section aria-labelledby="exp">
-      <h2 id="exp">Experience</h2>
+      <h2 id="exp" data-reveal>Experience</h2>
       <ol class="timeline">
         {experience.map((e) => (
           <li>
@@ -89,7 +89,7 @@ const awards = [
     </section>
 
     <section aria-labelledby="skills">
-      <h2 id="skills">Skills</h2>
+      <h2 id="skills" data-reveal>Skills</h2>
       <div class="skills">
         {skills.map((s) => (
           <div><h3>{s.group}</h3><ul class="tags">{s.items.map((i) => <li>{i}</li>)}</ul></div>
@@ -99,7 +99,7 @@ const awards = [
     </section>
 
     <section aria-labelledby="edu">
-      <h2 id="edu">Education and training</h2>
+      <h2 id="edu" data-reveal>Education and training</h2>
       <ol class="timeline">
         {education.map((e) => (
           <li><p class="when">{e.when}</p><div><h3>{e.name}</h3><p class="org">{e.detail}</p><p>{e.note}</p></div></li>
@@ -108,7 +108,7 @@ const awards = [
     </section>
 
     <section aria-labelledby="awards">
-      <h2 id="awards">Awards</h2>
+      <h2 id="awards" data-reveal>Awards</h2>
       <ol class="timeline">
         {awards.map((a) => (
           <li><p class="when">{a.when}</p><div><h3>{a.name}</h3><p>{a.note}</p></div></li>
@@ -117,7 +117,7 @@ const awards = [
     </section>
 
     <section aria-labelledby="ref">
-      <h2 id="ref">Reference</h2>
+      <h2 id="ref" data-reveal>Reference</h2>
       <figure class="quote">
         <blockquote><p>Spencer consistently used critical thinking to solve complex problems... He remains poised under pressure and is a strategic thinker who is willing to assume leadership roles in moments of crisis. He has a unique blend of technical and tactical proficiency.</p></blockquote>
         <figcaption>EUCOM branch chief (former supervisor). References available on request.</figcaption>

@@ -9,7 +9,7 @@ const { project: p, flip = false, headingLevel = 3 } = Astro.props;
 const d = p.data;
 const H = `h${headingLevel}`;
 ---
-<article class:list={['flag', { flip }]} style={`--flag-color:${toneVar(d.tone)}`}>
+<article data-reveal class:list={['flag', { flip }]} style={`--flag-color:${toneVar(d.tone)}`}>
   {d.cover && (
     <div class="flag-media">
       <Image src={d.cover} alt="" widths={[480, 800, 1200]} sizes="(min-width: 1000px) 640px, 92vw" style={`object-position:${d.coverPosition};view-transition-name:cover-${p.id}`} loading="lazy" />
