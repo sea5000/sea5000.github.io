@@ -1,0 +1,24 @@
+---
+// Case-study template (P4). Provisional body; components land in C9.
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', (p) => !p.data.draft);
+  return projects.map((p) => ({ params: { id: p.id }, props: { project: p } }));
+}
+const { project } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+---
+<SiteLayout title={d.seoTitle} description={d.description} image={d.cover?.src}>
+  <article class="wrap section">
+    <header class="stack">
+      <p class="kind">{d.kind}</p>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.lead}</p>
+    </header>
+    <div class="prose"><Content components={{ pre: CodeBlock }} /></div>
+  </article>
+</SiteLayout>
