@@ -10,6 +10,6 @@ export default defineConfig({
   trailingSlash: 'never',
   // Plain code blocks styled by tokens; default Shiki themes fail contrast.
   markdown: { syntaxHighlight: false },
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/lab/') })],
   image: { responsiveStyles: true },
 });

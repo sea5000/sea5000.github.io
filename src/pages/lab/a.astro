@@ -1,0 +1,15 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import HomeHero from '../../components/HomeHero.astro';
+import StoryChart from '../../components/lab/StoryChart.astro';
+import SignalBand from '../../components/SignalBand.astro';
+import WorkTiers from '../../components/WorkTiers.astro';
+import LabNote from '../../components/lab/LabNote.astro';
+---
+<SiteLayout title="Option A · Scroll-told chart" description="Motion option A">
+  <LabNote option="A" name="Scroll-told chart" />
+  <HomeHero chart={false} />
+  <StoryChart />
+  <SignalBand />
+  <section class="wrap section"><WorkTiers firstTitle="Selected work" /></section>
+</SiteLayout>
