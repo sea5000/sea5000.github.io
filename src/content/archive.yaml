@@ -1,0 +1,31 @@
+- id: datadine
+  title: DataDine
+  summary: "Console-based Vienna restaurant finder using live OpenStreetMap data · OOP, three sorting algorithms, AND/OR filtering, and performance benchmarks."
+  stack: [Python, OOP, OpenStreetMap]
+  href: https://github.com/sea5000/DataDine
+  order: 1
+  project: datadine
+- id: bookme
+  title: BookMe
+  summary: Flask study app for creating flashcard sets, uploading study material, and sharing decks.
+  stack: [Flask, Gemini API, Python]
+  href: https://github.com/sea5000/BookMe
+  order: 2
+- id: beyond-the-grave
+  title: BeyondTheGrave
+  summary: Experimental prototype using voice cloning and a chatbot to capture key personality and life details · a proof of concept for a post-mortem digital afterimage.
+  stack: [Python, Voice Cloning, Prototype]
+  href: https://github.com/sea5000/BeyondTheGrave
+  order: 3
+- id: deepeval-rag
+  title: DeepEval RAG
+  summary: RAG pipeline evaluation setup with DeepEval and Confident AI, a full reproduction of a public tutorial.
+  stack: [Python, DeepEval, RAG]
+  href: https://github.com/sea5000/deepEvalRAG
+  order: 4
+- id: vm-regex
+  title: VM-Regex
+  summary: ViolentMonkey userscript that adds regex search to any page.
+  stack: [Userscript, Regex]
+  href: https://github.com/sea5000/VM-Regex
+  order: 5
