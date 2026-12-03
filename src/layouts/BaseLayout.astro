@@ -10,6 +10,8 @@ interface Props {
   image?: string;
   imageAlt?: string;
   type?: 'website' | 'article';
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
 
 const {
@@ -18,12 +20,12 @@ const {
   image = '/og-default.png',
   imageAlt = 'Spencer E. Anderson, data scientist in Vienna',
   type = 'website',
+  noindex = false,
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://about.spencer-anderson.com');
-// Canonical drops index.html so it matches the sitemap and JSON-LD; the 404 page gets noindex instead.
+// Canonical drops index.html so it matches the sitemap and JSON-LD.
 const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, ''), site).href;
-const notFound = Astro.url.pathname.startsWith('/404');
 const ogImage = new URL(image, site).href;
 ---
 <!doctype html>
@@ -34,7 +36,7 @@ const ogImage = new URL(image, site).href;
     <ThemeScript />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1828" media="(prefers-color-scheme: dark)" />
@@ -90,7 +92,5 @@ const ogImage = new URL(image, site).href;
 
   /* Layout primitives */
   .wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
-  .stack > * + * { margin-top: var(--stack, var(--space-5)); }
-  .grid { display: grid; gap: var(--grid-gap, var(--space-6)); grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); }
   .section { padding-block: var(--space-9); }
 </style>

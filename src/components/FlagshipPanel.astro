@@ -3,22 +3,21 @@
 // breaks out of the top edge and settles into place as the panel wipes in.
 // The title link stretches over the whole panel.
 import { Image } from 'astro:assets';
-import { href, toneVar, type Project } from '../lib/projects';
+import { href, type Project } from '../lib/projects';
 
-interface Props { project: Project; flip?: boolean; headingLevel?: 2 | 3 }
-const { project: p, flip = false, headingLevel = 3 } = Astro.props;
+interface Props { project: Project; flip?: boolean }
+const { project: p, flip = false } = Astro.props;
 const d = p.data;
-const H = `h${headingLevel}`;
 ---
-<article data-reveal data-tone={d.tone} class:list={['flag', { flip }]} style={`--flag-color:${toneVar(d.tone)}`}>
+<article data-reveal data-tone={d.tone} class:list={['flag', { flip }]}>
   {d.cover && (
     <div class="flag-media">
       <Image src={d.cover} alt="" widths={[480, 800, 1200]} sizes="(min-width: 1000px) 640px, 92vw" style={`object-position:${d.coverPosition};view-transition-name:cover-${p.id}`} loading="lazy" />
     </div>
   )}
   <div class="flag-body">
-    <p><span class="chip" data-tone={d.tone}>{d.kind}</span></p>
-    <H class="flag-title"><a href={href(p)}>{d.title}</a></H>
+    <p><span class="chip">{d.kind}</span></p>
+    <h3 class="flag-title"><a href={href(p)}>{d.title}</a></h3>
     <p class="flag-q">{d.question}</p>
     <p class="flag-summary">{d.summary}</p>
     {d.facts.length > 0 && (

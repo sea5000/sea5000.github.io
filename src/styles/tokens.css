@@ -26,11 +26,11 @@
   /* Chart marks (dataviz validator: all checks pass) */
   --mark: #00897b;
   --mark-2: #d7263d;
-  --mark-wash: #e1f2ef;
 
   /* Type */
   --font-serif: "Source Serif 4", "Source Serif 4 Fallback: Georgia", "Source Serif 4 Fallback: Times New Roman", Georgia, serif;
   --font-sans: "Public Sans", "Public Sans Fallback", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --step--1: 0.8rem;     /* 14.4px caption */
   --step-0: 1rem;        /* 18px body (root is 112.5%) */
@@ -42,7 +42,6 @@
 
   --leading-serif: 1.65;
   --leading-sans: 1.55;
-  --leading-tight: 1.05;
   --measure: 66ch;
 
   /* Space (4px base, expressed at 18px root) */
@@ -96,6 +95,5 @@
   --signal: #ff6b7a;
   --mark: #2bb39f;
   --mark-2: #f0596a;
-  --mark-wash: #143536;
   --shadow-sheet: 0 8px 24px rgb(0 0 0 / 0.4);
 }
