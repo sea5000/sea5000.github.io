@@ -27,6 +27,7 @@ facts: []
 ---
 
 import Figure from '../../components/Figure.astro';
+import Flow from '../../components/Flow.astro';
 import stock_emailer_total_net from '../../assets/img/stock-emailer-total-net.png';
 import stock_emailer_email from '../../assets/img/stock-emailer-email.png';
 
@@ -53,23 +54,14 @@ Every cron run, it reads my position export, pulls a daily price series for each
 
 One CSV in, one email out, and a handful of stages carrying the state in between:
 
-```text
-  CSV export → SQLite lots ledger → daily price pull
-     (broker)     (lots.db)              (per symbol)
-                                             |
-                                             v
-                              report math: net gain over time,
-                              per-position cost vs. market
-                                             |
-                                             v
-                              matplotlib two-panel chart    HTML builder:
-                              (total_net.png)       inline the chart, build
-                                                      the email
-                                                            |
-                                                            v
-                                                    Amazon SES, or dry-run
-                                                    (logs and saves, sends nothing)
-```
+<Flow label="Stock Emailer pipeline" steps={[
+  { title: 'Broker CSV export', note: 'Loaded into a SQLite lots ledger, <code>lots.db</code>' },
+  { title: 'Daily price pull', note: 'One fetch per symbol' },
+  { title: 'Report math', note: 'Net gain over time, per-position cost vs. market' },
+  { title: 'matplotlib two-panel chart', note: '<code>total_net.png</code>' },
+  { title: 'HTML builder', note: 'Inlines the chart and builds the email' },
+  { title: 'Amazon SES, or a dry run', note: 'A dry run logs and saves, and sends nothing' },
+]} />
 
 ## Why it lives in a container
 
