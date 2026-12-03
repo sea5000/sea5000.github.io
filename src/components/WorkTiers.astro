@@ -12,13 +12,13 @@ const flagships = await getProjects('flagship');
 const more = await getProjects('more');
 const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b.data.order);
 ---
-<h2 id={id} class="sec-title">{firstTitle}</h2>
+<h2 id={id} class="sec-title" data-reveal>{firstTitle}</h2>
 <div class="flags">{flagships.map((p, i) => <FlagshipPanel project={p} flip={i % 2 === 1} />)}</div>
 
-<h2 class="sec-title sec-gap">More work</h2>
-<div class="cards">{more.map((p) => <ProjectCard project={p} />)}</div>
+<h2 class="sec-title sec-gap" data-reveal>More work</h2>
+<div class="cards">{more.map((p, i) => <ProjectCard project={p} index={i % 2} />)}</div>
 
-<h2 class="sec-title sec-gap">Archive</h2>
+<h2 class="sec-title sec-gap" data-reveal>Archive</h2>
 <ul class="archive">{archive.map((item) => <ArchiveRow item={item} />)}</ul>
 
 <style>
