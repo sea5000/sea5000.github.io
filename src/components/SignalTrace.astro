@@ -31,9 +31,10 @@ const d = tracePath(samples());
     let shocks: number[] = [];
     let ys = traceYs(pts);
     let lens = 0.5, target = 0.5, calm = 0, calmTarget = 0;
-    let raf = 0, visible = true, live = false, lastShock = 0, idleShock = 0;
-    let prev: { x: number; y: number; side: number; t: number } | null = null;
-    const t0 = performance.now();
+    let raf = 0, visible = true, live = false, lastShock = 0, idleShock = 0, lastMove = 0;
+    // Animation clock: advances only while the loop runs, so the line resumes where it stopped.
+    let clock = 0, lastFrame = 0, lastPulse = '';
+    let prev: { y: number; side: number; t: number } | null = null;
 
     const fire = (at: number, now: number) => {
       if (now - lastShock < 220 || shocks.length > 3) return;
@@ -47,12 +48,21 @@ const d = tracePath(samples());
       for (let i = 1; i < N; i++) disp[i] = Math.max(-40, Math.min(40, disp[i] + vel[i]));
     };
 
+    // The loop sleeps once the string, lens and shocks have settled; input or the idle shock wakes it.
+    const settled = (now: number) => {
+      if (shocks.length || now - lastMove < 400 || Math.abs(target - lens) > 0.002 || Math.abs(calmTarget - calm) > 0.005) return false;
+      let energy = 0;
+      for (let i = 1; i < N; i++) energy += Math.abs(vel[i]) + Math.abs(disp[i]) * 0.05;
+      return energy < 0.5;
+    };
+
     const frame = (now: number) => {
-      if (now - idleShock > 7000) fire(0, now);
+      clock += Math.min(50, now - (lastFrame || now));
+      lastFrame = now;
       lens += (target - lens) * 0.12;
       calm += (calmTarget - calm) * 0.08;
       step(); step();
-      ys = traceYs(pts, lens, calm, (now - t0) / 1400, disp);
+      ys = traceYs(pts, lens, calm, clock / 1400, disp);
       line.setAttribute('d', pathFrom(ys));
 
       // Shocks speed up as they go, kick the string, and ping the dot on arrival.
@@ -72,8 +82,9 @@ const d = tracePath(samples());
         dot.classList.remove('hit'); void dot.offsetWidth; dot.classList.add('hit');
         return false;
       });
-      pulse.setAttribute('d', d);
-      raf = visible ? requestAnimationFrame(frame) : 0;
+      if (d !== lastPulse) pulse.setAttribute('d', (lastPulse = d));
+      if (visible && !settled(now)) raf = requestAnimationFrame(frame);
+      else { raf = 0; lastFrame = 0; }
     };
     const start = () => { if (live && !raf && visible) raf = requestAnimationFrame(frame); };
 
@@ -99,7 +110,8 @@ const d = tracePath(samples());
         const side = Math.sign(dist);
         if (side && prev.side && side !== prev.side && Math.abs(e.clientY - prev.y) < 160) fire(target, now);
       }
-      prev = { x: e.clientX, y: e.clientY, side: Math.sign(dist), t: now };
+      prev = { y: e.clientY, side: Math.sign(dist), t: now };
+      lastMove = now;
       start();
     });
     hero.addEventListener('pointerleave', () => { calmTarget = 0; prev = null; });
@@ -111,6 +123,11 @@ const d = tracePath(samples());
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(el);
     // Take over from the CSS loop once the draw-in has finished.
     setTimeout(() => { live = true; el.classList.add('live'); idleShock = performance.now() - 5000; start(); }, 2200);
+    // Idle shock: one run along the whole line every ~7s while the hero is on screen.
+    setInterval(() => {
+      const now = performance.now();
+      if (live && visible && now - idleShock > 7000) { fire(0, now); start(); }
+    }, 1000);
   }
 </script>
 

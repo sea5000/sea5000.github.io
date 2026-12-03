@@ -19,7 +19,6 @@ function countUp(el: HTMLElement) {
 }
 
 if (ok && 'IntersectionObserver' in window) {
-  const below = (el: Element) => el.getBoundingClientRect().top > innerHeight;
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -28,17 +27,15 @@ if (ok && 'IntersectionObserver' in window) {
       if (el.dataset.count) countUp(el);
       io.unobserve(el);
     }
-  }, { rootMargin: '0px 0px -10% 0px' });
+  }, { threshold: 0.15 });
 
-  document.querySelectorAll<HTMLElement>('[data-reveal], [data-count]').forEach((el) => {
-    if (!below(el)) return;
+  // Read every position first, then write, so the page lays out once.
+  const els = [...document.querySelectorAll<HTMLElement>('[data-reveal], [data-count]')];
+  const below = els.map((el) => el.getBoundingClientRect().top > innerHeight);
+  els.forEach((el, i) => {
+    if (!below[i]) return;
     if (el.dataset.count) el.textContent = (el.dataset.prefix ?? '') + '0' + (el.dataset.suffix ?? '');
     else el.classList.add('pre');
     io.observe(el);
   });
-  // Elements in the last strip of the page never cross the -10% margin; show them at the bottom.
-  addEventListener('scroll', () => {
-    if (innerHeight + scrollY < document.documentElement.scrollHeight - 2) return;
-    document.querySelectorAll<HTMLElement>('.pre:not(.in)').forEach((el) => { el.classList.add('in'); io.unobserve(el); });
-  }, { passive: true });
 }
