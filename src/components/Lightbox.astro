@@ -17,18 +17,18 @@
   const img = dlg.querySelector<HTMLImageElement>('.lb-img')!;
   const cap = dlg.querySelector<HTMLParagraphElement>('.lb-cap')!;
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]')];
-  let at = 0;
+  let current = 0;
   const show = (i: number) => {
-    at = (i + links.length) % links.length;
-    const a = links[at];
+    current = (i + links.length) % links.length;
+    const a = links[current];
     img.src = a.dataset.fullSrc!;
     img.alt = a.querySelector('img')?.alt ?? '';
     cap.textContent = a.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
   };
   links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); show(i); dlg.showModal(); }));
-  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(at - 1));
-  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(at + 1));
-  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(current - 1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(current + 1));
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(current - 1); if (e.key === 'ArrowRight') show(current + 1); });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   if (links.length < 2) dlg.querySelector<HTMLElement>('.lb-nav')!.hidden = true;
 </script>

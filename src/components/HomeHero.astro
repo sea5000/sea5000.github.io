@@ -1,14 +1,11 @@
 ---
 // Home hero: unanimated H1 (the LCP element), standfirst, the ask and CTAs.
-// `chart` toggles the WorkChart; the "after-title" slot holds the SignalTrace.
+// The "after-title" slot holds the SignalTrace.
 import WorkChart from './WorkChart.astro';
 import { ASK, EMAIL, RESUME_URL } from '../site';
 
-interface Props { chart?: boolean }
-const { chart = true } = Astro.props;
 ---
-  <section class:list={["hero wrap", { solo: !chart }]} aria-labelledby="hero-title">
-    <slot />
+  <section class="hero wrap" aria-labelledby="hero-title">
     <h1 id="hero-title">I turn complex data into decisions.</h1>
     <slot name="after-title" />
     <div class="hero-grid">
@@ -21,7 +18,7 @@ const { chart = true } = Astro.props;
           <a class="btn btn-quiet" href={RESUME_URL} target="_blank" rel="noopener">Résumé<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
         </p>
       </div>
-      {chart && <div class="hero-chart"><WorkChart /></div>}
+      <div class="hero-chart"><WorkChart /></div>
     </div>
   </section>
 
@@ -44,6 +41,5 @@ const { chart = true } = Astro.props;
     .ctas { animation-delay: 360ms; }
   }
   @keyframes rise { from { opacity: 0; translate: 0 0.6em; } }
-  .solo .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .hero { position: relative; }
 </style>
