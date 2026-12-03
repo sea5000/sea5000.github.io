@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { item: CollectionEntry<'archive'> }
+const d = Astro.props.item.data;
+const local = d.project ? `/projects/${d.project.id}.html` : undefined;
+---
+<li class="row">
+  <h3 class="row-title"><a href={local ?? d.href}>{d.title}</a></h3>
+  <p class="row-summary">{d.summary}</p>
+  <p class="row-meta">
+    <span>{d.stack.join(', ')}</span>
+    {local && <a href={d.href}>Source<span class="visually-hidden"> for {d.title}</span></a>}
+  </p>
+</li>
+
+<style>
+  .row { display: grid; gap: var(--space-1) var(--space-6); padding-block: var(--space-5); border-top: 1px solid var(--rule); }
+  @media (min-width: 900px) { .row { grid-template-columns: 14rem minmax(0, 1fr) 16rem; align-items: baseline; } }
+  .row-title { font: 800 var(--step-1)/1.25 var(--font-serif); }
+  .row-title a { color: var(--ink); text-decoration-color: var(--signal); text-underline-offset: 0.15em; }
+  .row-summary { color: var(--ink-2); max-width: 60ch; }
+  .row-meta { font-size: var(--step--1); color: var(--ink-2); display: flex; gap: var(--space-4); flex-wrap: wrap; }
+</style>
