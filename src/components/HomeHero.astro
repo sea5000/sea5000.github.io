@@ -2,7 +2,8 @@
 // Home hero: unanimated H1 (the LCP element), standfirst, the ask and CTAs.
 // The "after-title" slot holds the SignalTrace.
 import WorkChart from './WorkChart.astro';
-import { ASK, EMAIL, RESUME_URL } from '../site';
+import ResumeLink from './ResumeLink.astro';
+import { ASK, EMAIL } from '../site';
 
 ---
   <section class="hero wrap" aria-labelledby="hero-title">
@@ -15,7 +16,7 @@ import { ASK, EMAIL, RESUME_URL } from '../site';
         <p class="ctas">
           <a class="btn btn-primary" href="#work">See the work</a>
           <a class="btn btn-secondary" href={`mailto:${EMAIL}`}>Email me</a>
-          <a class="btn btn-quiet" href={RESUME_URL} target="_blank" rel="noopener">Résumé<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          <ResumeLink class="btn btn-quiet" />
         </p>
       </div>
       <div class="hero-chart"><WorkChart /></div>
@@ -23,7 +24,7 @@ import { ASK, EMAIL, RESUME_URL } from '../site';
   </section>
 
 <style>
-  .hero { padding-block: var(--space-8) var(--space-9); }
+  .hero { position: relative; padding-block: var(--space-8) var(--space-9); }
   h1 { font: 900 var(--step-display)/0.95 var(--font-serif); letter-spacing: -0.035em; max-width: 14ch; }
   .hero-grid { margin-top: var(--space-8); display: grid; gap: var(--space-8); }
   @media (min-width: 1000px) { .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
@@ -41,5 +42,4 @@ import { ASK, EMAIL, RESUME_URL } from '../site';
     .ctas { animation-delay: 360ms; }
   }
   @keyframes rise { from { opacity: 0; translate: 0 0.6em; } }
-  .hero { position: relative; }
 </style>

@@ -2,6 +2,13 @@
 export const EMAIL = 'mail@spencer-anderson.com';
 /** Current CV. The old Aug 2026 path still serves the same file for legacy links. */
 export const RESUME_URL = '/assets/Spencer_Anderson_CV.pdf';
+/** localStorage key for the light/dark choice (ThemeScript and ThemeToggle). */
+export const THEME_KEY = 'sea5000-theme';
+/** Primary nav, shared by Header and Footer. */
+export const NAV = [
+  { href: '/projects.html', label: 'Work' },
+  { href: '/about.html', label: 'About' },
+];
 export const GITHUB = 'https://github.com/sea5000';
 export const LINKEDIN = 'https://www.linkedin.com/in/se-anderson/';
 
