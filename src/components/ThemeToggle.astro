@@ -1,0 +1,52 @@
+---
+// Sun/moon toggle. aria-pressed reflects dark mode; the label stays constant.
+---
+<button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle>
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <mask id="tt-mask">
+      <rect width="24" height="24" fill="#fff" />
+      <circle class="tt-bite" cx="24" cy="4" r="9" fill="#000" />
+    </mask>
+    <circle class="tt-core" cx="12" cy="12" r="5" mask="url(#tt-mask)" fill="currentColor" />
+    <g class="tt-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <line x1="12" y1="1.5" x2="12" y2="3.5" /><line x1="12" y1="20.5" x2="12" y2="22.5" />
+      <line x1="1.5" y1="12" x2="3.5" y2="12" /><line x1="20.5" y1="12" x2="22.5" y2="12" />
+      <line x1="4.6" y1="4.6" x2="6" y2="6" /><line x1="18" y1="18" x2="19.4" y2="19.4" />
+      <line x1="4.6" y1="19.4" x2="6" y2="18" /><line x1="18" y1="6" x2="19.4" y2="4.6" />
+    </g>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid; place-items: center;
+    width: 44px; height: 44px;
+    border: 1px solid var(--rule); border-radius: var(--radius-pill);
+    background: transparent; color: var(--ink); cursor: pointer;
+  }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .tt-core, .tt-bite, .tt-rays { transform-origin: 12px 12px; }
+  :global([data-theme="dark"]) .tt-core { transform: scale(1.6); }
+  :global([data-theme="dark"]) .tt-bite { cx: 17; cy: 7; }
+  :global([data-theme="dark"]) .tt-rays { transform: rotate(-45deg) scale(0); opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tt-core { transition: transform var(--dur-4) var(--ease-spring); }
+    .tt-bite { transition: cx var(--dur-4) var(--ease-out), cy var(--dur-4) var(--ease-out); }
+    .tt-rays { transition: transform var(--dur-4) var(--ease-out), opacity var(--dur-3) var(--ease-out); }
+  }
+</style>
+
+<script>
+  const KEY = 'sea5000-theme';
+  const root = document.documentElement;
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    sync();
+    btn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem(KEY, next); } catch {}
+      sync();
+    });
+  }
+</script>
