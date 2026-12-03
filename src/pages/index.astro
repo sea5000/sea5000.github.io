@@ -3,6 +3,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import HomeHero from '../components/HomeHero.astro';
 import SignalBand from '../components/SignalBand.astro';
 import WorkTiers from '../components/WorkTiers.astro';
+import SignalTrace from '../components/SignalTrace.astro';
 import { EMAIL, GITHUB, LINKEDIN } from '../site';
 
 const person = {
@@ -21,7 +22,9 @@ const person = {
   description="Data scientist in Vienna and former U.S. Navy intelligence analyst. AI agents, forecasting, data pipelines and dashboards, built in Python and SQL."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
-  <HomeHero />
+  <HomeHero>
+    <SignalTrace slot="after-title" />
+  </HomeHero>
 
   <SignalBand />
 

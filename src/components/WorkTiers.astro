@@ -22,9 +22,18 @@ const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b
 <ul class="archive">{archive.map((item) => <ArchiveRow item={item} />)}</ul>
 
 <style>
-  .sec-title { font: 900 var(--step-3)/1.1 var(--font-serif); letter-spacing: -0.02em; padding-top: var(--space-3); border-top: 4px solid var(--ink); }
+  /* Section rules echo the hero trace: a line that draws in and lands on a dot. */
+  .sec-title { position: relative; font: 900 var(--step-4)/1.1 var(--font-serif); letter-spacing: -0.02em; padding-top: var(--space-5); }
+  .sec-title::before { content: ""; position: absolute; top: 0; left: 0; right: 12px; height: 3px; background: var(--ink); transform-origin: left; }
+  .sec-title::after { content: ""; position: absolute; top: -5px; right: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--signal); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sec-title::before { transition: transform 1s var(--ease-out); }
+    .sec-title::after { transition: scale var(--dur-4) var(--ease-spring) .8s; }
+    .sec-title.pre:not(.in)::before { transform: scaleX(0); }
+    .sec-title.pre:not(.in)::after { scale: 0; }
+  }
   .sec-gap { margin-top: var(--space-10); }
-  .flags { margin-top: var(--space-7); display: grid; gap: var(--space-8); }
+  .flags { margin-top: var(--space-6); display: grid; gap: var(--space-8); }
   .cards { margin-top: var(--space-7); display: grid; gap: var(--space-8) var(--space-7); }
   @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .archive { margin-top: var(--space-5); list-style: none; padding: 0; }

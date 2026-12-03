@@ -1,6 +1,7 @@
 ---
-// Large flagship panel. The project's tone shows only in the print-offset
-// shadow and the kind chip. The title link stretches over the whole panel.
+// Large flagship panel on a solid block of the project's tone. The screenshot
+// breaks out of the top edge and settles into place as the panel wipes in.
+// The title link stretches over the whole panel.
 import { Image } from 'astro:assets';
 import { href, toneVar, type Project } from '../lib/projects';
 
@@ -31,18 +32,25 @@ const H = `h${headingLevel}`;
 
 <style>
   .flag {
-    position: relative; display: grid; gap: var(--space-7); align-items: center;
-    background: var(--panel); border-radius: var(--radius-panel); padding: clamp(var(--space-5), 4vw, var(--space-8));
+    position: relative; display: grid; gap: var(--space-7); align-items: center; margin-top: var(--space-8);
+    border-radius: var(--radius-panel); padding: clamp(var(--space-5), 4vw, var(--space-8));
   }
+  .flag[data-tone="teal"] { background: var(--block); color: var(--on-block); --ink-2: var(--on-block-2); --teal: var(--mint); }
+  .flag[data-tone="sun"] { background: var(--sun); color: var(--on-accent); --ink-2: var(--on-accent); --teal: var(--on-accent); }
+  .flag[data-tone="mint"] { background: var(--mint); color: var(--on-accent); --ink-2: var(--on-accent); --teal: var(--on-accent); }
+  .flag .chip { --chip-bg: var(--paper); --chip-fg: var(--ink); }
+  .flag[data-tone="teal"] .chip { --chip-bg: var(--mint); --chip-fg: var(--on-accent); }
   @media (min-width: 900px) {
     .flag { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
     .flip .flag-media { order: 2; }
+    .flag-media { margin-top: calc(-1 * var(--space-9)); }
   }
   .flag-media img {
     width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-figure);
-    border: 1px solid var(--rule); box-shadow: var(--offset) var(--offset) 0 var(--flag-color);
+    box-shadow: 0 24px 48px -12px rgb(0 0 0 / .35); rotate: -1.5deg;
   }
-  .flag-title { margin-top: var(--space-3); font: 900 var(--step-3)/1.05 var(--font-serif); letter-spacing: -0.02em; }
+  .flip .flag-media img { rotate: 1.5deg; }
+  .flag-title { margin-top: var(--space-3); font: 900 var(--step-4)/1.05 var(--font-serif); letter-spacing: -0.02em; }
   .flag-title a { color: inherit; text-decoration: none; }
   .flag-title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-panel); }
   .flag-title a:focus-visible { outline: none; }
@@ -56,13 +64,13 @@ const H = `h${headingLevel}`;
   .flag-more { margin-top: var(--space-6); font-weight: 700; color: var(--teal); }
   .flag:hover .flag-title a { text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 0.15em; }
   @media (prefers-reduced-motion: no-preference) {
-    .flag-media img { transition: box-shadow var(--dur-3) var(--ease-out), translate var(--dur-3) var(--ease-out); }
-    .flag:hover .flag-media img { translate: -4px -4px; box-shadow: calc(var(--offset) + 4px) calc(var(--offset) + 4px) 0 var(--flag-color); }
+    /* Panel wipes in from the left; the screenshot drops in tilted, then settles. */
+    .flag { transition: clip-path var(--dur-5) var(--ease-out); clip-path: inset(-20% 0 0 0 round var(--radius-panel)); }
+    .flag.pre:not(.in) { opacity: 1; translate: none; clip-path: inset(-20% 100% 0 0 round var(--radius-panel)); }
+    .flag-media img { transition: rotate var(--dur-5) var(--ease-spring), translate var(--dur-5) var(--ease-out), box-shadow var(--dur-3); transition-delay: 250ms; }
+    .flag.pre:not(.in) .flag-media img { rotate: -8deg; translate: 0 80px; }
+    .flag:hover .flag-media img { rotate: 0deg; translate: 0 -6px; box-shadow: 0 32px 56px -12px rgb(0 0 0 / .4); transition-delay: 0ms; }
     .arrow { display: inline-block; transition: translate var(--dur-2) var(--ease-out); }
     .flag:hover .arrow { translate: 4px 0; }
-    @supports (animation-timeline: view()) {
-      .flag-media img { animation: flag-shadow linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
-    }
   }
-  @keyframes flag-shadow { from { box-shadow: 0 0 0 var(--flag-color); } }
 </style>
