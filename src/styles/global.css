@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./components.css";
 
 /* Metric-matched fallbacks (Capsize) so the web-font swap does not shift layout. */
 @font-face {
