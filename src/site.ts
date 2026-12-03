@@ -1,0 +1,11 @@
+// Site-wide facts. Every number here is sourced from the master résumé or existing site copy.
+export const EMAIL = 'mail@spencer-anderson.com';
+export const RESUME_URL = '/assets/Spencer_Anderson_Resume_Aug_2026.pdf';
+export const GITHUB = 'https://github.com/sea5000';
+export const LINKEDIN = 'https://www.linkedin.com/in/se-anderson/';
+
+/** The ask (Checkpoint 3 answers). */
+export const ASK = {
+  short: 'Open to data roles in Vienna',
+  detail: 'Up to 20 hours a week while I finish my degree (fall 2027), full-time after.',
+};
