@@ -21,7 +21,9 @@ const {
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://about.spencer-anderson.com');
-const canonical = new URL(Astro.url.pathname, site).href;
+// Canonical drops index.html so it matches the sitemap and JSON-LD; the 404 page gets noindex instead.
+const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, ''), site).href;
+const notFound = Astro.url.pathname.startsWith('/404');
 const ogImage = new URL(image, site).href;
 ---
 <!doctype html>
@@ -32,7 +34,7 @@ const ogImage = new URL(image, site).href;
     <ThemeScript />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1828" media="(prefers-color-scheme: dark)" />
