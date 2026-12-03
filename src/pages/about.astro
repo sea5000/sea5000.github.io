@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import portrait from '../assets/img/SA_ProfilePic.jpg';
+import { EMAIL, GITHUB, LINKEDIN, RESUME_URL } from '../site';
+
+// Experience and awards keep the impact; unit names, exercise names and
+// role-specific military terms stay off the site (see REDESIGN_PLAN.md).
+const experience = [
+  {
+    role: 'Applied Data Science student',
+    org: 'Modul University · Vienna, Austria',
+    when: '2025 to present',
+    points: [
+      "Building data projects (collection, cleaning, database design and visualization) as part of an Applied Data Science degree. Dean's List twice.",
+      'Lead a student team of 8 that runs and maintains an AI learning tool used by a class of 80 to 90.',
+      '2nd place in the Women in Data Science hackathon.',
+    ],
+  },
+  {
+    role: 'Intelligence Analyst',
+    org: 'U.S. Navy · Stuttgart, Germany',
+    when: 'Oct 2022 to Sep 2024',
+    points: [
+      'Fused multi-source data into network graphs for priority analysis, automated the analysis with self-taught Python, and briefed senior leaders during multinational exercises.',
+    ],
+  },
+  {
+    role: 'Intelligence Analyst',
+    org: 'U.S. Navy · Virginia Beach and Norfolk, Virginia',
+    when: '2018 to 2022',
+    points: [
+      'Stood intelligence watches and authored 150+ briefs presented to 120+ officers and senior leaders.',
+      'Led 10 analysts, mentored 14 in total, and trained four junior officers to qualify as watch officers.',
+    ],
+  },
+];
+
+const skills = [
+  { group: 'Data and ML', items: ['Python', 'SQL (SQLite, MongoDB, Firebase)', 'Statistical analysis: PCA, k-means', 'Probabilistic forecasting', 'LLM agents: LangGraph, Ollama'] },
+  { group: 'Engineering', items: ['Flask, FastAPI and REST APIs', 'Docker and self-hosted stacks', 'Linux administration', 'Scheduled jobs (cron)', 'Amazon SES', 'Leaflet and geospatial mapping', 'HTML, CSS, JavaScript'] },
+  { group: 'Analysis and communication', items: ['Multi-source data fusion', 'Link analysis and network graphs', 'Full information life cycle', 'Briefing and presentation', 'Research and writing'] },
+  { group: 'Leadership', items: ['Team lead, up to 10', 'Mentoring, 14+ analysts', 'Foreign liaison', 'Handling pressure'] },
+];
+
+const education = [
+  { name: 'Modul University', detail: 'Applied Data Science, undergraduate · Vienna, Austria', when: '2025 to fall 2027', note: "Dean's List twice. Two startup ideas with working MVPs." },
+  { name: 'Defense Intelligence Agency', detail: 'Network and link analysis training · Washington, D.C.', when: '2023 to 2024', note: 'Building and collating information networks and link analysis on clustered connections.' },
+  { name: 'U.S. Navy intelligence training', detail: 'Virginia', when: '2018 to 2024', note: 'Database management, intelligence analysis and tactical intelligence.' },
+];
+
+const awards = [
+  { name: 'Joint Service Achievement Medal', when: '2024', note: 'Meritorious service in a joint intelligence directorate, including leading the provisioning of equipment and software accounts for analytical work. Awarded to fewer than 10% of service members.' },
+  { name: 'Navy and Marine Corps Achievement Medal', when: '2022', note: 'Hand-selected from 10 peers for a multinational maritime exercise; delivered clear, timely intelligence and instructed four junior intelligence officers.' },
+  { name: 'Navy and Marine Corps Achievement Medal', when: '2020', note: 'One of the most junior sailors qualified for a senior watch position; led a critical watch during high-priority operations.' },
+];
+---
+<SiteLayout title="About · Spencer E. Anderson" description="Data scientist in Vienna and former U.S. Navy intelligence analyst: experience, skills, education and awards.">
+  <div class="wrap section">
+    <header class="intro">
+      <div>
+        <h1>Spencer E. Anderson</h1>
+        <p class="where">Vienna, Austria · formerly Eden, Utah, USA</p>
+        <p class="bio">Data scientist and former intelligence analyst. I spent 6+ years in military intelligence (multi-source data, analyst teams, briefings for senior leaders) and now apply that judgment to data engineering and analysis. I've authored more than 150 briefs and earned several awards for analytic work.</p>
+        <ul class="contact">
+          <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+          <li><a href={LINKEDIN} rel="me">LinkedIn</a></li>
+          <li><a href={GITHUB} rel="me">GitHub</a></li>
+          <li><a href={RESUME_URL} target="_blank" rel="noopener">Résumé<span class="visually-hidden"> (PDF, opens in a new tab)</span></a></li>
+        </ul>
+      </div>
+      <Image class="portrait" src={portrait} alt="Spencer Anderson" widths={[280, 560]} sizes="280px" loading="eager" />
+    </header>
+
+    <section aria-labelledby="exp">
+      <h2 id="exp">Experience</h2>
+      <ol class="timeline">
+        {experience.map((e) => (
+          <li>
+            <p class="when">{e.when}</p>
+            <div>
+              <h3>{e.role}</h3>
+              <p class="org">{e.org}</p>
+              <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 id="skills">Skills</h2>
+      <div class="skills">
+        {skills.map((s) => (
+          <div><h3>{s.group}</h3><ul class="tags">{s.items.map((i) => <li>{i}</li>)}</ul></div>
+        ))}
+        <div><h3>Languages</h3><ul class="tags"><li>English, native</li><li>German, A2, learning</li></ul></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="edu">
+      <h2 id="edu">Education and training</h2>
+      <ol class="timeline">
+        {education.map((e) => (
+          <li><p class="when">{e.when}</p><div><h3>{e.name}</h3><p class="org">{e.detail}</p><p>{e.note}</p></div></li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="awards">
+      <h2 id="awards">Awards</h2>
+      <ol class="timeline">
+        {awards.map((a) => (
+          <li><p class="when">{a.when}</p><div><h3>{a.name}</h3><p>{a.note}</p></div></li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="ref">
+      <h2 id="ref">Reference</h2>
+      <figure class="quote">
+        <blockquote><p>Spencer consistently used critical thinking to solve complex problems... He remains poised under pressure and is a strategic thinker who is willing to assume leadership roles in moments of crisis. He has a unique blend of technical and tactical proficiency.</p></blockquote>
+        <figcaption>EUCOM branch chief (former supervisor). References available on request.</figcaption>
+      </figure>
+    </section>
+  </div>
+</SiteLayout>
+
+<style>
+  .intro { display: grid; gap: var(--space-7); align-items: start; }
+  @media (min-width: 900px) { .intro { grid-template-columns: minmax(0, 1fr) 280px; } }
+  h1 { font: 900 var(--step-4)/1 var(--font-serif); letter-spacing: -0.03em; }
+  .where { margin-top: var(--space-3); color: var(--ink-2); }
+  .bio { margin-top: var(--space-5); font: 400 var(--step-1)/1.5 var(--font-serif); max-width: 52ch; }
+  .contact { margin-top: var(--space-5); list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+  .contact a { display: inline-block; padding-block: 0.4em; }
+  .portrait { width: 100%; max-width: 280px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-figure); box-shadow: var(--offset) var(--offset) 0 var(--mint); }
+  section { margin-top: var(--space-10); }
+  h2 { font: 900 var(--step-3)/1.1 var(--font-serif); letter-spacing: -0.02em; padding-top: var(--space-3); border-top: 4px solid var(--ink); }
+  h3 { font: 800 var(--step-1)/1.3 var(--font-serif); }
+  .timeline { list-style: none; padding: 0; margin-top: var(--space-5); }
+  .timeline > li { display: grid; gap: var(--space-1) var(--space-6); padding-block: var(--space-5); border-top: 1px solid var(--rule); }
+  .timeline > li:first-child { border-top: 0; }
+  @media (min-width: 760px) { .timeline > li { grid-template-columns: 11rem minmax(0, 1fr); } }
+  .when { font-size: var(--step--1); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; padding-top: 0.25em; }
+  .org { color: var(--ink-2); font-size: var(--step--1); margin-top: var(--space-1); }
+  .timeline ul { margin-top: var(--space-3); padding-left: 1.1em; max-width: 64ch; }
+  .timeline ul li + li { margin-top: var(--space-2); }
+  .timeline p:not(.when):not(.org) { margin-top: var(--space-2); max-width: 64ch; }
+  .skills { margin-top: var(--space-6); display: grid; gap: var(--space-7); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .skills h3 { margin-bottom: var(--space-3); }
+  .quote { margin: var(--space-6) 0 0; padding: var(--space-6); background: var(--panel); border-left: 6px solid var(--mark-2); border-radius: 0 var(--radius-panel) var(--radius-panel) 0; }
+  blockquote { margin: 0; font: 400 var(--step-2)/1.4 var(--font-serif); max-width: 48ch; }
+  .quote figcaption { margin-top: var(--space-4); font-size: var(--step--1); color: var(--ink-2); }
+</style>
