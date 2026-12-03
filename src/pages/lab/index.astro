@@ -1,0 +1,22 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+const options = [
+  ['a', 'A · Scroll-told chart', 'The career chart becomes one pinned, full-width story: Navy years, degree, projects, now, built step by step as you scroll.'],
+  ['b', 'B · Color blocks', 'The work carries the punch: flagships on solid tone panels with screenshots breaking out and settling in, cards on colored mats.'],
+  ['c', 'C · Signal trace', 'One ambient motif: noise settling into a clean line that lands on a red decision dot, drawn on load and echoed in section rules.'],
+];
+---
+<SiteLayout title="Motion options" description="Prototype motion options" contact={false}>
+  <div class="wrap section">
+    <h1>Motion options</h1>
+    <p class="lead">Prototypes on the real home page. Each respects reduced motion.</p>
+    <ul>{options.map(([k, t, d]) => <li><a href={`/lab/${k}.html`}>{t}</a><p>{d}</p></li>)}</ul>
+  </div>
+</SiteLayout>
+<style>
+  h1 { font: 900 var(--step-4)/1 var(--font-serif); }
+  .lead { margin-top: var(--space-4); color: var(--ink-2); }
+  ul { list-style: none; padding: 0; margin-top: var(--space-7); display: grid; gap: var(--space-6); }
+  li a { font: 800 var(--step-2) var(--font-serif); }
+  li p { margin-top: var(--space-2); max-width: 60ch; color: var(--ink-2); }
+</style>
