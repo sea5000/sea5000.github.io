@@ -6,7 +6,9 @@ function countUp(el: HTMLElement) {
   const target = Number(el.dataset.count);
   if (!Number.isFinite(target)) return;
   const pre = el.dataset.prefix ?? '', suf = el.dataset.suffix ?? '';
-  const fmt = (n: number) => pre + Math.round(n).toLocaleString('en-US') + suf;
+  // Keep the written precision: "3.27%" ends on 3.27, not 3.
+  const places = (el.dataset.count!.split('.')[1] ?? '').length;
+  const fmt = (n: number) => pre + n.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places }) + suf;
   const t0 = performance.now(), dur = 900;
   const step = (t: number) => {
     const k = Math.min(1, (t - t0) / dur);
@@ -34,4 +36,9 @@ if (ok && 'IntersectionObserver' in window) {
     else el.classList.add('pre');
     io.observe(el);
   });
+  // Elements in the last strip of the page never cross the -10% margin; show them at the bottom.
+  addEventListener('scroll', () => {
+    if (innerHeight + scrollY < document.documentElement.scrollHeight - 2) return;
+    document.querySelectorAll<HTMLElement>('.pre:not(.in)').forEach((el) => { el.classList.add('in'); io.unobserve(el); });
+  }, { passive: true });
 }

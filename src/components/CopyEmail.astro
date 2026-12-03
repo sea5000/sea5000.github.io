@@ -33,6 +33,7 @@ const { variant = 'secondary' } = Astro.props;
   if (navigator.clipboard) {
     for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-email]')) {
       btn.hidden = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
       const label = btn.querySelector('[data-label]')!;
       const status = btn.parentElement!.querySelector('[data-status]')!;
       btn.addEventListener('click', async () => {
@@ -46,7 +47,8 @@ const { variant = 'secondary' } = Astro.props;
           label.textContent = email;
           status.textContent = `Couldn't copy. The address is ${email}.`;
         }
-        setTimeout(() => { btn.classList.remove('copied'); label.textContent = 'Copy address'; status.textContent = ''; }, 2400);
+        clearTimeout(timer);
+        timer = setTimeout(() => { btn.classList.remove('copied'); label.textContent = 'Copy address'; status.textContent = ''; }, 2400);
       });
     }
   }

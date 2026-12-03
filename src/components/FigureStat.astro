@@ -4,7 +4,7 @@
 interface Props { value: string; label: string }
 const { value, label } = Astro.props;
 // Only plain figures count up; names ("S&P 500") and ordinals ("2nd") stay as written.
-const m = value.match(/^([^A-Za-z\d]*)([\d,.]+)(?!st|nd|rd|th)(.*)$/);
+const m = /\d(st|nd|rd|th)\b/.test(value) ? null : value.match(/^([^A-Za-z\d]*)([\d,.]+)(.*)$/);
 ---
 <div class="stat">
   <p class="stat-value" data-count={m ? m[2].replace(/,/g, '') : undefined} data-prefix={m?.[1]} data-suffix={m?.[3]}>{value}</p>
