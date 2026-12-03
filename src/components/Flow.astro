@@ -1,0 +1,43 @@
+---
+// A pipeline as an ordered list: each step sits on a vertical line that ends
+// on a red dot at the output, echoing the hero trace. A step can fork into
+// parallel branches. Screen readers get a plain numbered list.
+interface Step { title: string; note?: string; branches?: { title: string; note?: string }[] }
+interface Props { steps: Step[]; label: string }
+const { steps, label } = Astro.props;
+---
+<figure class="flow-fig">
+  <ol class="flow" aria-label={label}>
+    {steps.map((s) => (
+      <li class="step">
+        <p class="title" set:html={s.title} />
+        {s.note && <p class="note" set:html={s.note} />}
+        {s.branches && (
+          <ul class="branches">
+            {s.branches.map((b) => (
+              <li><p class="title" set:html={b.title} />{b.note && <p class="note" set:html={b.note} />}</li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .flow-fig { margin-block: var(--space-7); max-width: var(--measure); }
+  .flow { list-style: none; margin: 0; padding: 0; }
+  .step { position: relative; margin: 0; padding: 0 0 var(--space-5) var(--space-6); }
+  /* The rail and its node. */
+  .step::before { content: ""; position: absolute; left: 5px; top: 0.5em; bottom: -0.5em; width: 2px; background: var(--mark); }
+  .step::after { content: ""; position: absolute; left: 0; top: 0.35em; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--mark); box-sizing: border-box; }
+  .step:last-child { padding-bottom: 0; }
+  .step:last-child::before { display: none; }
+  .step:last-child::after { background: var(--signal); border-color: var(--signal); scale: 1.3; }
+  .title { font: 700 var(--step-0)/1.35 var(--font-sans); color: var(--ink); }
+  .note { margin-top: var(--space-1); font-size: var(--step--1); line-height: 1.45; color: var(--ink-2); }
+  .flow :global(code) { font-size: 0.9em; }
+  .branches { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+  @media (min-width: 640px) { .branches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .branches li { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-figure); background: var(--panel); border-left: 3px solid var(--mint); }
+</style>

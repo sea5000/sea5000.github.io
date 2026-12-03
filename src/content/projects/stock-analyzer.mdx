@@ -35,6 +35,7 @@ facts:
 ---
 
 import Figure from '../../components/Figure.astro';
+import Flow from '../../components/Flow.astro';
 import stock_analyzer_overview from '../../assets/img/stock-analyzer-overview.png';
 
 ## The problem
@@ -64,27 +65,16 @@ The default is fully local, with a cloud option a config flip away:
 - **Two processes, one contract.** A FastAPI backend on port 8888 serves the agent and a small REST surface; a React and TypeScript frontend (Vite) on port 3000 streams the chat over server-sent events and proxies the API calls to the backend.
 - **One file in, a portfolio engine out.** Upload a broker CSV from the Portfolio tab and it parses into lots, or reset to the bundled sample so everything is tryable in one click.
 
-```text
-  plain-English question
-      |
-      v
-  FastAPI (:8888)  ->  LangGraph ReAct agent
-      |                   (in-memory checkpointer,
-      |                    streaming ChatOpenAI client)
-      v
-  11 tools
-      |
-  ├─ market:   price, history, ratios, news,
-  │            analyst calls, profile   -> Yahoo Finance (60s cache)
-  │
-  └─ portfolio: summary, diversification audit,
-               next buys, add lot       -> local portfolio.json
-                                             + analytics math
-      |
-      v
-  streamed Markdown answer  +  the same REST surface
-  (live valuation, sector breakdown, risk flags)
-```
+<Flow label="Stock Analyzer request flow" steps={[
+  { title: 'Plain-English question' },
+  { title: 'FastAPI <code>:8888</code>' },
+  { title: 'LangGraph ReAct agent', note: 'In-memory checkpointer, streaming ChatOpenAI client' },
+  { title: '11 tools', branches: [
+    { title: 'Market', note: 'Price, history, ratios, news, analyst calls, profile → Yahoo Finance (60s cache)' },
+    { title: 'Portfolio', note: 'Summary, diversification audit, next buys, add lot → local <code>portfolio.json</code> + analytics math' },
+  ] },
+  { title: 'Streamed Markdown answer', note: 'Plus the same REST surface: live valuation, sector breakdown, risk flags' },
+]} />
 
 ## Tech & approach
 
