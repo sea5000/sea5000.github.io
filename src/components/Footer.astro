@@ -1,0 +1,34 @@
+---
+import { EMAIL, GITHUB, LINKEDIN, RESUME_URL } from '../site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap cols">
+    <p class="sig">Spencer E. Anderson<br /><span>Data scientist in Vienna</span></p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/projects.html">Work</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href={RESUME_URL} target="_blank" rel="noopener">Résumé <span class="visually-hidden">(PDF, opens in a new tab)</span></a></li>
+      </ul>
+      <ul>
+        <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+        <li><a href={GITHUB} rel="me">GitHub</a></li>
+        <li><a href={LINKEDIN} rel="me">LinkedIn</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap legal"><p>© {year} Spencer E. Anderson</p></div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--rule); padding-block: var(--space-8) var(--space-6); font-size: var(--step--1); }
+  .cols { display: flex; justify-content: space-between; gap: var(--space-7); flex-wrap: wrap; }
+  .sig { font-family: var(--font-serif); font-weight: 800; font-size: var(--step-1); line-height: 1.3; }
+  .sig span { font-family: var(--font-sans); font-weight: 400; font-size: var(--step--1); color: var(--ink-2); }
+  nav { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+  ul { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+  a { color: var(--ink); text-decoration: none; display: inline-block; padding-block: 0.3em; }
+  a:hover { color: var(--teal); text-decoration: underline; }
+  .legal { margin-top: var(--space-7); color: var(--ink-2); }
+</style>
