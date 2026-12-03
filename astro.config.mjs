@@ -8,6 +8,8 @@ export default defineConfig({
   // 'file' keeps the legacy URLs: /about.html, /projects.html, /projects/<slug>.html
   build: { format: 'file' },
   trailingSlash: 'never',
+  // Plain code blocks styled by tokens; default Shiki themes fail contrast.
+  markdown: { syntaxHighlight: false },
   integrations: [mdx(), sitemap()],
   image: { responsiveStyles: true },
 });

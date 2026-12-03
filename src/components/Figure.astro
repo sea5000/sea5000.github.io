@@ -1,0 +1,41 @@
+---
+// Case-study figure. Tall images are capped at 70vh and cropped to `position`;
+// the full image opens in the lightbox (see Lightbox.astro).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  /** CSS object-position used when the image is cropped. */
+  position?: string;
+  wide?: boolean;
+}
+const { src, alt, caption, position = '50% 0%', wide = false } = Astro.props;
+const tall = src.height / src.width > 0.9;
+---
+<figure class:list={['fig', { wide, tall }]}>
+  <a class="fig-link" href={src.src} data-lightbox data-full-src={src.src} data-full-w={src.width} data-full-h={src.height}>
+    <Image src={src} alt={alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 1000px, 92vw" style={`object-position:${position}`} loading="lazy" decoding="async" />
+    {tall ? <span class="fig-more">View full image</span> : <span class="visually-hidden">View full size</span>}
+  </a>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .fig { margin-block: var(--space-7); max-width: none; }
+  .fig-link { position: relative; display: block; border: 1px solid var(--rule); border-radius: var(--radius-figure); overflow: hidden; background: var(--panel); }
+  .fig img { width: 100%; height: auto; }
+  .tall img { max-height: 70vh; object-fit: cover; }
+  .fig-more {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: var(--space-6) var(--space-4) var(--space-3);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--ink) 80%, transparent));
+    color: var(--paper); font: 600 var(--step--1) var(--font-sans); text-align: center;
+  }
+  figcaption { margin-top: var(--space-3); font: 400 var(--step--1)/1.5 var(--font-sans); color: var(--ink-2); max-width: var(--measure); }
+  @media (prefers-reduced-motion: no-preference) {
+    .fig img { transition: transform var(--dur-4) var(--ease-out); }
+    .fig-link:hover img { transform: scale(1.015); }
+  }
+</style>
