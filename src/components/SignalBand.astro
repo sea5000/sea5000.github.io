@@ -1,0 +1,48 @@
+---
+// Full-bleed "then" block: the Navy figures, portrait and the two main CTAs.
+import { Image } from 'astro:assets';
+import FigureStat from './FigureStat.astro';
+import CopyEmail from './CopyEmail.astro';
+import portrait from '../assets/img/SA_ProfilePic.jpg';
+
+const stats = [
+  { value: '6+', label: 'years turning data into decisions' },
+  { value: '150+', label: 'reports briefed to senior leaders' },
+  { value: '14', label: 'analysts led and mentored' },
+];
+---
+<section class="band" aria-labelledby="band-title">
+  <div class="wrap band-grid">
+    <div class="band-portrait">
+      <Image src={portrait} alt="Spencer Anderson" widths={[240, 480]} sizes="240px" loading="lazy" />
+    </div>
+    <div class="band-copy">
+      <h2 id="band-title">Judgment built under pressure.</h2>
+      <p class="band-standfirst">In military intelligence I fused multi-source data, led teams of analysts and briefed senior leaders under real-time pressure. I bring the same judgment to data work.</p>
+      <div class="band-stats">
+        {stats.map((s) => <FigureStat {...s} />)}
+      </div>
+      <p class="band-ctas">
+        <a class="btn btn-primary" href="/projects.html">See the work</a>
+        <a class="btn btn-secondary" href="/about.html">Read my background</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band { background: var(--block); color: var(--on-block); padding-block: var(--space-9); --stat-label: var(--on-block-2); }
+  .band-grid { display: grid; gap: var(--space-8); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 900px) { .band-grid { grid-template-columns: 240px minmax(0, 1fr); } }
+  .band-portrait img { width: 100%; max-width: 240px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-figure); box-shadow: var(--offset) var(--offset) 0 var(--mint); }
+  h2 { font: 900 var(--step-3)/1.1 var(--font-serif); letter-spacing: -0.02em; max-width: 22ch; color: inherit; }
+  .band-standfirst { margin-top: var(--space-4); font-size: var(--step-1); max-width: 50ch; color: var(--on-block-2); }
+  .band-stats { margin-top: var(--space-7); display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .band-ctas { margin-top: var(--space-8); display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .band { animation: band-wipe linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    }
+  }
+  @keyframes band-wipe { from { clip-path: inset(0 6% round var(--radius-panel)); } to { clip-path: inset(0 0 round 0); } }
+</style>

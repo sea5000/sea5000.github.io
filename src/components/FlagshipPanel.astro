@@ -1,0 +1,68 @@
+---
+// Large flagship panel. The project's tone shows only in the print-offset
+// shadow and the kind chip. The title link stretches over the whole panel.
+import { Image } from 'astro:assets';
+import { href, toneVar, type Project } from '../lib/projects';
+
+interface Props { project: Project; flip?: boolean; headingLevel?: 2 | 3 }
+const { project: p, flip = false, headingLevel = 3 } = Astro.props;
+const d = p.data;
+const H = `h${headingLevel}`;
+---
+<article class:list={['flag', { flip }]} style={`--flag-color:${toneVar(d.tone)}`}>
+  {d.cover && (
+    <div class="flag-media">
+      <Image src={d.cover} alt="" widths={[480, 800, 1200]} sizes="(min-width: 1000px) 640px, 92vw" style={`object-position:${d.coverPosition};view-transition-name:cover-${p.id}`} loading="lazy" />
+    </div>
+  )}
+  <div class="flag-body">
+    <p><span class="chip" data-tone={d.tone}>{d.kind}</span></p>
+    <H class="flag-title"><a href={href(p)}>{d.title}</a></H>
+    <p class="flag-q">{d.question}</p>
+    <p class="flag-summary">{d.summary}</p>
+    {d.facts.length > 0 && (
+      <dl class="flag-facts">
+        {d.facts.slice(0, 2).map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+      </dl>
+    )}
+    <p class="flag-more" aria-hidden="true">Read the case study <span class="arrow">→</span></p>
+  </div>
+</article>
+
+<style>
+  .flag {
+    position: relative; display: grid; gap: var(--space-7); align-items: center;
+    background: var(--panel); border-radius: var(--radius-panel); padding: clamp(var(--space-5), 4vw, var(--space-8));
+  }
+  @media (min-width: 900px) {
+    .flag { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .flip .flag-media { order: 2; }
+  }
+  .flag-media img {
+    width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-figure);
+    border: 1px solid var(--rule); box-shadow: var(--offset) var(--offset) 0 var(--flag-color);
+  }
+  .flag-title { margin-top: var(--space-3); font: 900 var(--step-3)/1.05 var(--font-serif); letter-spacing: -0.02em; }
+  .flag-title a { color: inherit; text-decoration: none; }
+  .flag-title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-panel); }
+  .flag-title a:focus-visible { outline: none; }
+  .flag:focus-within { outline: 3px solid var(--signal); outline-offset: 4px; }
+  .flag-q { margin-top: var(--space-4); font: 600 var(--step-1)/1.35 var(--font-serif); }
+  .flag-summary { margin-top: var(--space-3); color: var(--ink-2); max-width: 52ch; }
+  .flag-facts { margin-top: var(--space-5); display: flex; gap: var(--space-6); flex-wrap: wrap; }
+  .flag-facts div { display: flex; flex-direction: column-reverse; }
+  .flag-facts dd { margin: 0; font: 900 var(--step-2)/1 var(--font-serif); }
+  .flag-facts dt { font-size: var(--step--1); color: var(--ink-2); margin-top: var(--space-1); }
+  .flag-more { margin-top: var(--space-6); font-weight: 700; color: var(--teal); }
+  .flag:hover .flag-title a { text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 0.15em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .flag-media img { transition: box-shadow var(--dur-3) var(--ease-out), translate var(--dur-3) var(--ease-out); }
+    .flag:hover .flag-media img { translate: -4px -4px; box-shadow: calc(var(--offset) + 4px) calc(var(--offset) + 4px) 0 var(--flag-color); }
+    .arrow { display: inline-block; transition: translate var(--dur-2) var(--ease-out); }
+    .flag:hover .arrow { translate: 4px 0; }
+    @supports (animation-timeline: view()) {
+      .flag-media img { animation: flag-shadow linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    }
+  }
+  @keyframes flag-shadow { from { box-shadow: 0 0 0 var(--flag-color); } }
+</style>

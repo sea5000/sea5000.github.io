@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { href, type Project } from '../lib/projects';
+
+interface Props { project: Project; headingLevel?: 2 | 3 }
+const { project: p, headingLevel = 3 } = Astro.props;
+const d = p.data;
+const H = `h${headingLevel}`;
+---
+<article class="card" style={`--flag-color:var(--${d.tone})`}>
+  {d.cover && (
+    <div class="card-media">
+      <Image src={d.cover} alt="" widths={[400, 640, 960]} sizes="(min-width: 900px) 560px, 92vw" style={`object-position:${d.coverPosition};view-transition-name:cover-${p.id}`} loading="lazy" />
+    </div>
+  )}
+  <p class="card-kind">{d.kind} · {d.yearLabel}</p>
+  <H class="card-title"><a href={href(p)}>{d.title}</a></H>
+  <p class="card-summary">{d.summary}</p>
+  <ul class="tags">{d.stack.slice(0, 4).map((s) => <li>{s}</li>)}</ul>
+</article>
+
+<style>
+  .card { position: relative; display: flex; flex-direction: column; gap: var(--space-3); }
+  .card-media { border-radius: var(--radius-figure); overflow: hidden; border: 1px solid var(--rule); background: var(--panel); }
+  .card-media img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .card-kind { margin-top: var(--space-2); font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .card-title { font: 800 var(--step-2)/1.15 var(--font-serif); }
+  .card-title a { color: inherit; text-decoration: none; }
+  .card-title a::after { content: ""; position: absolute; inset: 0; }
+  .card-title a:focus-visible { outline: none; }
+  .card:focus-within { outline: 3px solid var(--signal); outline-offset: 6px; border-radius: 4px; }
+  .card:hover .card-title a { text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 0.15em; }
+  .card-summary { color: var(--ink-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card-media { transition: box-shadow var(--dur-3) var(--ease-out), translate var(--dur-3) var(--ease-out); }
+    .card:hover .card-media { translate: -3px -3px; box-shadow: 6px 6px 0 var(--flag-color); }
+  }
+</style>
