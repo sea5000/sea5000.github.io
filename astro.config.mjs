@@ -11,7 +11,7 @@ export default defineConfig({
   // Plain code blocks styled by tokens; default Shiki themes fail contrast.
   markdown: { syntaxHighlight: false },
   integrations: [mdx(), sitemap({
-    filter: (page) => !page.includes('/404') && !page.includes('/lab/'),
+    filter: (page) => !page.includes('/404'),
     // Pages build to .html files (build.format 'file'); list the URLs that actually resolve.
     serialize(item) {
       const u = new URL(item.url);
