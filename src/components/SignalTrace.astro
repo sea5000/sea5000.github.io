@@ -4,9 +4,11 @@
 // shake it, and crossing it, a click or tap, or a fast scroll sends a shock to
 // the dot. Reduced motion keeps the simple CSS draw-in and pulse.
 import { H, W, samples, tracePath } from '../lib/trace';
+interface Props { /** Load-in style: a (spark draws), b (static resolves), c (dot first). */ intro?: 'a' | 'b' | 'c' }
+const { intro = 'a' } = Astro.props;
 const d = tracePath(samples());
 ---
-<div class="trace" aria-hidden="true">
+<div class="trace" aria-hidden="true" data-intro={intro}>
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
     <path class="trace-line" d={d} pathLength="1" />
     <path class="trace-pulse" d={d} pathLength="1" />
@@ -15,7 +17,7 @@ const d = tracePath(samples());
 </div>
 
 <script>
-  import { H, N, samples, traceYs, pathFrom } from '../lib/trace';
+  import { H, MID, N, samples, traceYs, pathFrom } from '../lib/trace';
 
   // The line behaves like a plucked string. Scrolling shakes it and a fast scroll
   // or a tap fires a shock that runs to the dot. With a mouse, moving near the line
@@ -33,7 +35,7 @@ const d = tracePath(samples());
     let shocks: number[] = [];
     let ys = traceYs(pts);
     let lens = 0.5, target = 0.5, calm = 0, calmTarget = 0;
-    let raf = 0, visible = true, live = false, lastShock = 0, idleShock = 0, lastMove = 0;
+    let raf = 0, visible = true, live = true, lastShock = 0, idleShock = 0, lastMove = 0;
     // Animation clock: advances only while the loop runs, so the line resumes where it stopped.
     let clock = 0, lastFrame = 0;
     // Starts as the server-rendered full path, so the first frame clears it.
@@ -54,10 +56,52 @@ const d = tracePath(samples());
 
     // The loop sleeps once the string, lens and shocks have settled; input or the idle shock wakes it.
     const settled = (now: number) => {
-      if (shocks.length || now - lastMove < 400 || Math.abs(target - lens) > 0.002 || Math.abs(calmTarget - calm) > 0.005) return false;
+      if (!introDone || shocks.length || now - lastMove < 400 || Math.abs(target - lens) > 0.002 || Math.abs(calmTarget - calm) > 0.005) return false;
       let energy = 0;
       for (let i = 1; i < N; i++) energy += Math.abs(vel[i]) + Math.abs(disp[i]) * 0.05;
       return energy < 0.5;
+    };
+
+    // ---- Load-in. Interaction works from the first frame; the intro only shapes
+    // which part of the line is drawn, how noisy it is, and when the dot arrives.
+    const mode = el.dataset.intro ?? 'a';
+    const t0 = performance.now();
+    let introDone = false, dotShown = false;
+    const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+    const ease = (x: number) => 1 - Math.pow(1 - clamp01(x), 3);
+    const smooth = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+    const ping = () => { dot.classList.remove('hit'); void dot.offsetWidth; dot.classList.add('hit'); };
+    const showDot = () => {
+      if (dotShown) return;
+      dotShown = true;
+      el.classList.remove('dot-wait');
+      dot.animate([{ scale: 0 }, { scale: 1.45, offset: 0.55 }, { scale: 1 }], { duration: 560, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+      ping();
+    };
+    const lift = (i: number, k: number) => { for (let j = Math.max(1, i - 6); j < Math.min(N, i + 6); j++) vel[j] -= k * Math.exp(-(((j - i) / 3) ** 2)); };
+    type Intro = { from: number; to: number; head: number; gain: (t: number) => number; hiss: (t: number) => number };
+    const full: Intro = { from: 0, to: N, head: -1, gain: () => 1, hiss: () => 0 };
+    const introAt = (ms: number): Intro => {
+      if (mode === 'b') {
+        // Static across the whole width clears left to right into the signal.
+        const f = clamp01(ms / 1200) * 1.3 - 0.15;
+        if (ms >= 1200) { showDot(); introDone = true; return full; }
+        const clear = (t: number) => smooth(t - 0.02, t + 0.2, f);
+        return { from: 0, to: N, head: f > 0 && f < 1 ? Math.round(f * N) : -1, gain: clear, hiss: (t) => 1 - clear(t) };
+      }
+      if (mode === 'c') {
+        // Dot first; a flat line shoots out from it, then the noise blooms from the left
+        // while a spark rides the bloom back to the dot.
+        showDot();
+        if (ms < 420) return { from: Math.round((1 - ease(ms / 420)) * N), to: N, head: -1, gain: () => 0, hiss: () => 0 };
+        const f = ease((ms - 420) / 800) * 1.1;
+        if (ms >= 1220) { ping(); introDone = true; return full; }
+        return { from: 0, to: N, head: f < 1 ? Math.round(f * N) : -1, gain: (t) => smooth(t - 0.12, t + 0.05, f), hiss: () => 0 };
+      }
+      // a: the spark is the pen. The line grows behind it and the dot lights on arrival.
+      if (ms >= 1000) { showDot(); introDone = true; return full; }
+      const to = Math.round(ease(ms / 1000) * N);
+      return { from: 0, to, head: to, gain: () => 1, hiss: () => 0 };
     };
 
     const frame = (now: number) => {
@@ -66,11 +110,17 @@ const d = tracePath(samples());
       lens += (target - lens) * 0.12;
       calm += (calmTarget - calm) * 0.08;
       step(); step();
-      ys = traceYs(pts, lens, calm, clock / 1400, disp);
-      line.setAttribute('d', pathFrom(ys));
+      const it = introDone ? full : introAt(now - t0);
+      if (it.head > 0 && it.head < N) lift(it.head, 1.1);
+      ys = traceYs(pts, lens, calm, clock / 1400);
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, h = it.hiss(t);
+        ys[i] = MID + (ys[i] - MID) * it.gain(t) + (h ? h * 40 * (Math.random() - 0.5) * 2 : 0) + disp[i];
+      }
+      line.setAttribute('d', pathFrom(ys, it.from, it.to));
 
       // Shocks speed up as they go, kick the string, and ping the dot on arrival.
-      let d = '';
+      let d = it.head > 0 ? pathFrom(ys, it.head - 18, it.head) + ' ' : '';
       shocks = shocks.map((p) => p + 0.004 + p * 0.012).filter((p) => {
         const i = Math.round(p * N);
         if (i < N) {
@@ -142,8 +192,10 @@ const d = tracePath(samples());
       fire((e.clientX - r.left) / r.width, performance.now());
     });
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(el);
-    // Take over from the CSS loop once the draw-in has finished.
-    setTimeout(() => { live = true; el.classList.add('live'); idleShock = performance.now() - 5000; start(); }, 2200);
+    // Script-driven from the first frame: hide the CSS draw-in and hold the dot for the intro.
+    el.classList.add('live', 'dot-wait');
+    idleShock = t0 + 2000;
+    start();
     // Idle shock: one run along the whole line every ~7s while the hero is on screen.
     setInterval(() => {
       const now = performance.now();
@@ -167,7 +219,9 @@ const d = tracePath(samples());
   }
   /* Script-driven mode: the pulse path holds only the live shock segments. */
   .live .trace-pulse { animation: none; opacity: 1; stroke-dasharray: none; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sun) 70%, transparent)); }
+  .live .trace-line { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
   .live .trace-dot { animation: none; scale: 1; }
+  .live.dot-wait .trace-dot { scale: 0; }
   .live .trace-dot.hit { animation: ping 1.2s ease-out; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes pop { to { scale: 1; } }
