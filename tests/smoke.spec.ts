@@ -42,3 +42,20 @@ test.describe('legacy URLs', () => {
     });
   }
 });
+
+// With motion allowed, scroll reveals must show everything by the time the reader reaches the end.
+test.describe('scroll reveals', () => {
+  for (const path of ['/', '/projects.html', '/about.html', '/projects/stock-analyzer.html']) {
+    test(`${path}: nothing stays hidden after scrolling`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < height; y += 300) {
+        await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+        await page.waitForTimeout(50);
+      }
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await expect(page.locator('.pre:not(.in)')).toHaveCount(0);
+    });
+  }
+});

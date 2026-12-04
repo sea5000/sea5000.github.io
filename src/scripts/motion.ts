@@ -27,7 +27,9 @@ if (ok && 'IntersectionObserver' in window) {
       if (el.dataset.count) countUp(el);
       io.unobserve(el);
     }
-  }, { threshold: 0.15 });
+  // Threshold 0, not a ratio: flagship panels start fully clipped for their wipe-in,
+  // so their visible ratio stays 0 until they are revealed.
+  }, { rootMargin: '0px 0px -10% 0px' });
 
   // Read every position first, then write, so the page lays out once.
   const els = [...document.querySelectorAll<HTMLElement>('[data-reveal], [data-count]')];
@@ -38,4 +40,13 @@ if (ok && 'IntersectionObserver' in window) {
     else el.classList.add('pre');
     io.observe(el);
   });
+
+  // Anything still hidden when the footer arrives (the last strip of the page never
+  // crosses the -10% margin) is shown then.
+  const footer = document.querySelector('footer');
+  if (footer) new IntersectionObserver(([e], obs) => {
+    if (!e.isIntersecting) return;
+    document.querySelectorAll<HTMLElement>('.pre:not(.in)').forEach((el) => { el.classList.add('in'); io.unobserve(el); });
+    obs.disconnect();
+  }).observe(footer);
 }
