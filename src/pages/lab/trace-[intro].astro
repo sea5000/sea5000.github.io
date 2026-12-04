@@ -1,0 +1,35 @@
+---
+// Local demo only: the home page with one SignalTrace load-in style.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import HomeHero from '../../components/HomeHero.astro';
+import SignalBand from '../../components/SignalBand.astro';
+import SignalTrace from '../../components/SignalTrace.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { intro: 'a' }, props: { name: 'A · The spark draws the line' } },
+    { params: { intro: 'b' }, props: { name: 'B · Static resolves into the signal' } },
+    { params: { intro: 'c' }, props: { name: 'C · Dot first, then the signal' } },
+  ];
+}
+const { intro } = Astro.params as { intro: 'a' | 'b' | 'c' };
+const { name } = Astro.props;
+---
+<SiteLayout title={`Trace intro ${intro.toUpperCase()} · lab`} description="Local demo" contact={false} noindex>
+  <HomeHero><SignalTrace slot="after-title" intro={intro} /></HomeHero>
+  <SignalBand />
+  <nav class="labbar" aria-label="Intro variants">
+    <strong>{name}</strong>
+    <a href="" onclick="location.reload(); return false;">Replay</a>
+    {['a', 'b', 'c'].map((k) => <a href={`/lab/trace-${k}.html`} aria-current={k === intro ? 'page' : undefined}>{k.toUpperCase()}</a>)}
+  </nav>
+</SiteLayout>
+
+<style>
+  .labbar {
+    position: fixed; z-index: 60; left: 50%; bottom: 16px; translate: -50% 0; display: flex; gap: 14px; align-items: center;
+    padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 0.8rem var(--font-sans); white-space: nowrap;
+  }
+  .labbar a { color: var(--paper); }
+  .labbar a[aria-current] { color: var(--sun); }
+</style>
