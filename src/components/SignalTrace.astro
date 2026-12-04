@@ -1,8 +1,8 @@
 ---
 // Hero motif: noise that settles into a clean line ending at a red decision dot.
-// Draws on load, then behaves like a plucked string: the mouse (desktop) or
-// scrolling (touch) shakes it, and crossing it, a tap or a hard flick sends a
-// shock to the dot. Reduced motion keeps the simple CSS draw-in and pulse.
+// Draws on load, then behaves like a plucked string: scrolling and the mouse
+// shake it, and crossing it, a click or tap, or a fast scroll sends a shock to
+// the dot. Reduced motion keeps the simple CSS draw-in and pulse.
 import { H, W, samples, tracePath } from '../lib/trace';
 const d = tracePath(samples());
 ---
@@ -17,9 +17,9 @@ const d = tracePath(samples());
 <script>
   import { H, N, samples, traceYs, pathFrom } from '../lib/trace';
 
-  // The line behaves like a plucked string. With a mouse, moving near it pushes
-  // it and cutting across it fires a shock that runs to the dot. On touch
-  // screens, scrolling shakes it and a hard flick or a tap fires a shock.
+  // The line behaves like a plucked string. Scrolling shakes it and a fast scroll
+  // or a tap fires a shock that runs to the dot. With a mouse, moving near the line
+  // also pushes it, and cutting across it fires a shock.
   const el = document.querySelector<HTMLElement>('.trace');
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
@@ -120,8 +120,8 @@ const d = tracePath(samples());
     });
     if (fine) hero.addEventListener('pointerleave', () => { calmTarget = 0; prev = null; });
 
-    // Touch: scroll speed drives a wave plus a little random tremor along the line.
-    if (!fine) {
+    // Scrolling (any device): scroll speed drives a wave plus a little random tremor along the line.
+    {
       let lastY = scrollY, lastT = performance.now(), lastFlick = 0;
       addEventListener('scroll', () => {
         const now = performance.now();
