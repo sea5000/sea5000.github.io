@@ -1,14 +1,13 @@
 ---
 // Hero motif: noise that settles into a clean line ending at a red decision dot.
-// Draws on load, then behaves like a plucked string: scrolling and the mouse
-// shake it, and crossing it, a click or tap, or a fast scroll sends a shock to
+// On load, static across the whole width clears left to right into the signal and
+// the dot snaps in (about 1.2s). It reacts from the first frame and then behaves
+// like a plucked string: scrolling and the mouse shake it, and crossing it, a click or tap, or a fast scroll sends a shock to
 // the dot. Reduced motion keeps the simple CSS draw-in and pulse.
 import { H, W, samples, tracePath } from '../lib/trace';
-interface Props { /** Load-in style: a (spark draws), b (static resolves), c (dot first). */ intro?: 'a' | 'b' | 'c' }
-const { intro = 'a' } = Astro.props;
 const d = tracePath(samples());
 ---
-<div class="trace" aria-hidden="true" data-intro={intro}>
+<div class="trace" aria-hidden="true">
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
     <path class="trace-line" d={d} pathLength="1" />
     <path class="trace-pulse" d={d} pathLength="1" />
@@ -64,11 +63,9 @@ const d = tracePath(samples());
 
     // ---- Load-in. Interaction works from the first frame; the intro only shapes
     // which part of the line is drawn, how noisy it is, and when the dot arrives.
-    const mode = el.dataset.intro ?? 'a';
     const t0 = performance.now();
     let introDone = false, dotShown = false;
     const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-    const ease = (x: number) => 1 - Math.pow(1 - clamp01(x), 3);
     const smooth = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
     const ping = () => { dot.classList.remove('hit'); void dot.offsetWidth; dot.classList.add('hit'); };
     const showDot = () => {
@@ -81,27 +78,13 @@ const d = tracePath(samples());
     const lift = (i: number, k: number) => { for (let j = Math.max(1, i - 6); j < Math.min(N, i + 6); j++) vel[j] -= k * Math.exp(-(((j - i) / 3) ** 2)); };
     type Intro = { from: number; to: number; head: number; gain: (t: number) => number; hiss: (t: number) => number };
     const full: Intro = { from: 0, to: N, head: -1, gain: () => 1, hiss: () => 0 };
+    // Static across the whole width clears left to right into the signal; the dot
+    // snaps in when the clearing front reaches it.
     const introAt = (ms: number): Intro => {
-      if (mode === 'b') {
-        // Static across the whole width clears left to right into the signal.
-        const f = clamp01(ms / 1200) * 1.3 - 0.15;
-        if (ms >= 1200) { showDot(); introDone = true; return full; }
-        const clear = (t: number) => smooth(t - 0.02, t + 0.2, f);
-        return { from: 0, to: N, head: f > 0 && f < 1 ? Math.round(f * N) : -1, gain: clear, hiss: (t) => 1 - clear(t) };
-      }
-      if (mode === 'c') {
-        // Dot first; a flat line shoots out from it, then the noise blooms from the left
-        // while a spark rides the bloom back to the dot.
-        showDot();
-        if (ms < 420) return { from: Math.round((1 - ease(ms / 420)) * N), to: N, head: -1, gain: () => 0, hiss: () => 0 };
-        const f = ease((ms - 420) / 800) * 1.1;
-        if (ms >= 1220) { ping(); introDone = true; return full; }
-        return { from: 0, to: N, head: f < 1 ? Math.round(f * N) : -1, gain: (t) => smooth(t - 0.12, t + 0.05, f), hiss: () => 0 };
-      }
-      // a: the spark is the pen. The line grows behind it and the dot lights on arrival.
-      if (ms >= 1000) { showDot(); introDone = true; return full; }
-      const to = Math.round(ease(ms / 1000) * N);
-      return { from: 0, to, head: to, gain: () => 1, hiss: () => 0 };
+      if (ms >= 1200) { showDot(); introDone = true; return full; }
+      const f = clamp01(ms / 1200) * 1.3 - 0.15;
+      const clear = (t: number) => smooth(t - 0.02, t + 0.2, f);
+      return { from: 0, to: N, head: f > 0 && f < 1 ? Math.round(f * N) : -1, gain: clear, hiss: (t) => 1 - clear(t) };
     };
 
     const frame = (now: number) => {
