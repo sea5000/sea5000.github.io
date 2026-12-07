@@ -1,0 +1,134 @@
+---
+/**
+ * Austrian day-ahead power price vs. the running cost of a typical gas plant,
+ * monthly. Rendered to SVG at build time; a small script adds a crosshair tooltip.
+ * Colors validated with the dataviz palette script (light on #fff, dark on #0f1828).
+ */
+import data from '../data/at-power-monthly.json';
+
+const W = 720, H = 340;
+const m = { t: 20, r: 96, b: 36, l: 48 };
+const iw = W - m.l - m.r, ih = H - m.t - m.b;
+const yMax = 550;
+const x = (i: number) => m.l + (i / (data.length - 1)) * iw;
+const y = (v: number) => m.t + ih - (v / yMax) * ih;
+const path = (key: 'price' | 'cost') =>
+  data.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join('');
+const yTicks = [0, 100, 200, 300, 400, 500];
+const years = data.map((d, i) => ({ i, y: d.m.slice(0, 4), first: d.m.endsWith('-01') })).filter((d) => d.first);
+const last = data.length - 1;
+const peak = data.reduce((a, d, i) => (d.price > data[a].price ? i : a), 0);
+const fmtMonth = (s: string) =>
+  new Date(`${s}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<figure class="pc">
+  <figcaption class="pc-title">
+    Austrian power price tracked the cost of running a gas plant
+    <span>Monthly averages, € per MWh, Jan 2019 to Nov 2025</span>
+  </figcaption>
+  <ul class="pc-legend" aria-hidden="true">
+    <li><i class="k-price"></i>Austrian day-ahead price</li>
+    <li><i class="k-cost"></i>Gas-plant running cost (gas + carbon)</li>
+  </ul>
+  <div class="pc-plot" data-pc>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={`Line chart. The Austrian power price and gas-plant cost move together from 2019 to 2025, both peaking in ${fmtMonth(data[peak].m)} at about ${Math.round(data[peak].price)} euros per MWh. A table of the values follows.`}>
+      {yTicks.map((t) => (
+        <g class="grid">
+          <line x1={m.l} x2={m.l + iw} y1={y(t)} y2={y(t)} />
+          <text x={m.l - 8} y={y(t)} dy="0.32em" text-anchor="end">{t}</text>
+        </g>
+      ))}
+      {years.map((d) => (
+        <text class="tick" x={x(d.i)} y={H - 12} text-anchor="middle">{d.y}</text>
+      ))}
+      <path class="s-cost" d={path('cost')} />
+      <path class="s-price" d={path('price')} />
+      <circle class="end k-cost-f" cx={x(last)} cy={y(data[last].cost)} r="4" />
+      <circle class="end k-price-f" cx={x(last)} cy={y(data[last].price)} r="4" />
+      <text class="lbl" x={x(last) + 10} y={y(data[last].price) - 8}>Price</text>
+      <text class="lbl" x={x(last) + 10} y={y(data[last].cost) + 14}>Gas-plant cost</text>
+      <text class="note" x={x(peak) + 10} y={y(data[peak].price) + 4}>{fmtMonth(data[peak].m)}: €{Math.round(data[peak].price)}</text>
+      <g class="hover" data-hover hidden>
+        <line data-hl y1={m.t} y2={m.t + ih} />
+        <circle data-hp class="k-price-f" r="4" />
+        <circle data-hc class="k-cost-f" r="4" />
+      </g>
+      <rect class="hit" x={m.l} y={m.t} width={iw} height={ih} data-hit />
+    </svg>
+    <div class="pc-tip" data-tip hidden></div>
+  </div>
+  <details class="pc-table">
+    <summary>Show the data as a table</summary>
+    <div class="pc-scroll" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Month</th><th scope="col">Price (€/MWh)</th><th scope="col">Gas-plant cost (€/MWh)</th></tr></thead>
+        <tbody>{data.map((d) => <tr><th scope="row">{d.m}</th><td>{d.price}</td><td>{d.cost}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+  <p class="pc-src">Sources: Energy-Charts (Fraunhofer ISE, CC BY 4.0); IMF gas price via FRED; ICAP EU ETS prices. Gas-plant cost assumes 50% efficiency and 0.37 t CO₂ per MWh.</p>
+</figure>
+
+<script define:vars={{ data, W, m, iw, ih, yMax }}>
+  document.querySelectorAll('[data-pc]').forEach((root) => {
+    const svg = root.querySelector('svg');
+    const hit = root.querySelector('[data-hit]');
+    const g = root.querySelector('[data-hover]');
+    const tip = root.querySelector('[data-tip]');
+    const [hl, hp, hc] = ['[data-hl]', '[data-hp]', '[data-hc]'].map((s) => root.querySelector(s));
+    const x = (i) => m.l + (i / (data.length - 1)) * iw;
+    const y = (v) => m.t + ih - (v / yMax) * ih;
+    const fmt = (s) => new Date(`${s}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const show = (clientX) => {
+      const r = svg.getBoundingClientRect();
+      const sx = ((clientX - r.left) / r.width) * W;
+      const i = Math.max(0, Math.min(data.length - 1, Math.round(((sx - m.l) / iw) * (data.length - 1))));
+      const d = data[i];
+      hl.setAttribute('x1', x(i)); hl.setAttribute('x2', x(i));
+      hp.setAttribute('cx', x(i)); hp.setAttribute('cy', y(d.price));
+      hc.setAttribute('cx', x(i)); hc.setAttribute('cy', y(d.cost));
+      g.hidden = false; tip.hidden = false;
+      tip.innerHTML = `<b>${fmt(d.m)}</b><span><i class="k-price"></i>Price €${d.price}</span><span><i class="k-cost"></i>Gas-plant cost €${d.cost}</span>`;
+      const px = (x(i) / W) * r.width;
+      tip.style.left = `${Math.min(px + 12, r.width - tip.offsetWidth - 4)}px`;
+    };
+    const hide = () => { g.hidden = true; tip.hidden = true; };
+    hit.addEventListener('pointermove', (e) => show(e.clientX));
+    hit.addEventListener('pointerleave', hide);
+  });
+</script>
+
+<style>
+  .pc { --c-price: #d7263d; --c-cost: #00907f; margin: 2rem 0; }
+  :global([data-theme='dark']) .pc { --c-price: #f0505f; --c-cost: #22a693; }
+  .pc-title { font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+  .pc-title span { display: block; font-weight: 400; font-size: 0.9rem; color: var(--ink-2); }
+  .pc-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; list-style: none; padding: 0; margin: 0.6rem 0 0.25rem; font-size: 0.85rem; color: var(--ink-2); }
+  .pc-legend li, .pc-tip span { display: flex; align-items: center; gap: 0.4rem; margin: 0; }
+  .pc i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+  .k-price { background: var(--c-price); }
+  .k-cost { background: var(--c-cost); }
+  .pc-plot { position: relative; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .grid line { stroke: var(--rule); stroke-width: 1; }
+  .grid text, .tick { fill: var(--ink-2); font-size: 12px; font-family: var(--font-mono, monospace); }
+  .s-price, .s-cost { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .s-price { stroke: var(--c-price); }
+  .s-cost { stroke: var(--c-cost); }
+  .k-price-f { fill: var(--c-price); stroke: var(--paper); stroke-width: 2; }
+  .k-cost-f { fill: var(--c-cost); stroke: var(--paper); stroke-width: 2; }
+  .lbl, .note { fill: var(--ink); font-size: 12px; }
+  .note { fill: var(--ink-2); }
+  .hover line { stroke: var(--ink-2); stroke-width: 1; }
+  .hit { fill: transparent; cursor: crosshair; }
+  .pc-tip { position: absolute; top: 0.5rem; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 0.45rem 0.6rem; font-size: 0.8rem; display: grid; gap: 0.15rem; box-shadow: 0 4px 14px rgb(0 0 0 / 0.12); white-space: nowrap; }
+  .pc-tip[hidden] { display: none; }
+  .pc-table { margin-top: 0.75rem; font-size: 0.85rem; }
+  .pc-scroll { max-height: 16rem; overflow: auto; }
+  .pc-table table { border-collapse: collapse; width: 100%; }
+  .pc-table th, .pc-table td { text-align: right; padding: 0.2rem 0.6rem; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .pc-table th[scope='row'], .pc-table thead th:first-child { text-align: left; }
+  .pc-src { font-size: 0.8rem; color: var(--ink-2); margin-top: 0.5rem; }
+</style>

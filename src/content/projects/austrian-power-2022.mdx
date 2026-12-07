@@ -1,0 +1,91 @@
+---
+title: "Austrian power prices, 2022: an assessment"
+seoTitle: "Austrian power prices, 2022 · a competing-hypotheses assessment"
+description: "Why Austria's wholesale power price rose sevenfold in 2022: six explanations tested against public data, with key judgments and confidence levels."
+summary: "Why did Austrian power prices rise sevenfold in 2022? Six explanations tested against public data, written as a bottom-line-first assessment."
+lead: "Austrian wholesale power averaged €261 per MWh in 2022, seven times the 2019 to 2020 level. I tested six explanations against public price, generation, gas and carbon data, the way I used to test competing explanations for decision-makers, and wrote the result as an assessment."
+question: "What drove Austria's 2022 power price spike, and could it happen again?"
+decision: "Whether to treat the 2022 spike as an Austrian supply problem or as exposure to the European gas price."
+kind: "Assessment"
+tone: "teal"
+tier: "flagship"
+order: 4
+year: 2026
+yearLabel: "2026"
+role: "Solo analyst"
+status: "Complete · public data"
+stack:
+  - "Python"
+  - "pandas"
+  - "statsmodels"
+  - "Analysis of Competing Hypotheses"
+cover: "../../assets/img/austrian-power-2022-chart.png"
+coverAlt: "Line chart: the Austrian power price and the cost of running a gas plant move together from 2019 to 2025, both peaking in August 2022"
+coverPosition: "50% 50%"
+facts:
+  - value: "€261"
+    label: "2022 average price per MWh (2019 to 2020: €37)"
+  - value: "97.8%"
+    label: "of monthly price variation matched by gas-plant cost"
+  - value: "6"
+    label: "hypotheses tested"
+---
+
+import PriceCostChart from '../../components/PriceCostChart.astro';
+
+## Bottom line
+
+Austria's 2022 power price spike was a gas price shock passed straight through to consumers. The drought and Austria's reliance on imports made prices somewhat higher than in Germany, but they did not cause the spike. If gas prices jump again, Austrian power prices will very likely follow.
+
+## Key judgments
+
+*Probability terms: almost certain 95 to 99% · very likely 80 to 95% · likely 55 to 80% · roughly even 45 to 55% · unlikely 20 to 45% · very unlikely 5 to 20%. Confidence reflects the quality of the evidence, not the probability.*
+
+1. **Gas drove the spike.** It is *almost certain* that higher gas prices caused most of the increase. Of the €224 per MWh rise, about €222 matches the higher cost of running gas power plants, and prices fell in 2023 as gas fell. *High confidence.*
+2. **The drought and imports added a little, not a lot.** Austria's hydropower output was 13% below normal and net imports more than doubled. These *very likely* raised prices, but only by roughly €5 to €15 per MWh. This may understate their role: hydro and French nuclear shortfalls across Europe meant more gas was burned, which pushed the gas price itself up. *Moderate confidence.*
+3. **Why Austria paid more than Germany.** Austria's premium over Germany rose from about €3 to €26 per MWh. About half of it *likely* came from the hydro shortfall and the extra imports. This data does not explain the rest. *Low to moderate confidence.*
+4. **Carbon, demand and speculation were not the cause.** Carbon pricing *very unlikely* played a major role: it was about 9% of the cost increase, and in 2023 carbon rose while power prices fell. Demand is *almost certainly* not the cause, because it fell. A speculative premium is *very unlikely*: in every month of 2022, prices stayed within €34 of what gas plants cost to run. *High confidence.*
+5. **Could it happen again?** If gas prices spike again, Austrian power prices would *very likely* follow. In 2024 and 2025 prices still sat close to gas-plant costs, though growing solar output is loosening the link. *Moderate confidence.*
+
+<PriceCostChart />
+
+## Indicators to watch
+
+- **The European gas price.** The single best guide to Austrian power prices.
+- **Alpine snowpack and reservoir levels.** A dry year widens Austria's premium over Germany.
+- **French nuclear availability.** Outages tighten supply across the region.
+- **The Austria to Germany price spread.** A spread above €10 per MWh signals Austria-specific stress.
+
+## How the explanations were tested
+
+I used Analysis of Competing Hypotheses: list every plausible explanation, then rate each piece of evidence for how consistent it is with each one. An explanation survives by not being contradicted, not by collecting support.
+
+| Explanation | Evidence against it | Verdict |
+|---|---|---|
+| **Gas price pass-through** | None | Survives. The only one that explains the size, the timing and the fall of the spike. |
+| **Hydro shortfall** | Adds only €4 to €10 per MWh | Real, but secondary. Part of the Austrian premium. |
+| **Imported scarcity** | French nuclear adds €1 to €5 per MWh, not significant | Real, but secondary. Part of the Austrian premium. |
+| **Carbon price** | Carbon rose in 2023 while prices fell; about 9% of the cost rise | Rejected as the main cause. |
+| **Demand** | Demand fell 1.3% | Rejected. |
+| **Speculative premium** | Prices matched gas-plant costs month by month | Rejected. |
+
+The evidence, in brief:
+
+- A simple gas-plant cost (gas price ÷ 50% efficiency, plus 0.37 t CO₂ × the carbon price) matches **97.8%** of the month-to-month variation in Austrian prices from 2019 to 2025.
+- Month-to-month *changes* in price follow changes in that cost (correlation 0.96). The peak lines up: August 2022 averaged €494 against a modelled cost of €504.
+- Hydro output, French nuclear output, demand and net imports were each compared with the same months in 2019 to 2021, then added to the model to see how much of the rise each one explains.
+- Austria's premium over Germany was modelled separately against the hydro shortfall and net imports.
+
+## Limits
+
+- **Supply shortfalls partly worked through the gas price.** The models credit that effect to gas, so they may understate the role of hydro and nuclear. This is the most important caveat.
+- **The gas price is a monthly European average**, not the day-ahead price traders saw. It suits monthly analysis but smooths out daily spikes.
+- **When gas plants set the price, a close fit is expected.** What makes the fit evidence is that 2022 left almost nothing unexplained, and that prices fell with gas in 2023 while carbon stayed high.
+- **Monthly data, 60 to 83 months**, dominated by 2022. The hydro and nuclear estimates are rough.
+
+## Data
+
+- Day-ahead prices, generation by source, load and cross-border flows: [Energy-Charts](https://www.energy-charts.info), Fraunhofer ISE (CC BY 4.0).
+- Gas price: IMF EU natural gas price via FRED, converted to € per MWh.
+- Carbon price: EU ETS allowance prices from the ICAP Allowance Price Explorer.
+
