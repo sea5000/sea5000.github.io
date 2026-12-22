@@ -33,8 +33,9 @@ facts:
 
 import GuessGap from '../../components/GuessGap.astro';
 import GeoPcaChart from '../../components/GeoPcaChart.astro';
-import pcaEurope from '../../data/geoquiz-pca-europe.json';
-import pcaUS from '../../data/geoquiz-pca-us.json';
+import GeoConfusionMap from '../../components/GeoConfusionMap.astro';
+import geoEurope from '../../data/geoquiz-europe.json';
+import geoUS from '../../data/geoquiz-us.json';
 
 <GuessGap />
 
@@ -64,9 +65,13 @@ The analysis repo pulls the collected responses, cleans them, and produces choro
 - PCA + k-means (`sklearn`) on standardized correctness/response matrices to reveal clusters of similar answering behaviour · e.g. which countries group together.
 - Tracked data pulls as dated folders with both raw and cleaned CSVs.
 
-<GeoPcaChart data={pcaEurope} region="Europe" id="pca-eu" />
+<GeoConfusionMap data={geoEurope} region="Europe" id="map-eu" />
 
-<GeoPcaChart data={pcaUS} region="the U.S." id="pca-us" />
+<GeoPcaChart data={geoEurope} region="Europe" id="pca-eu" />
+
+<GeoConfusionMap data={geoUS} region="the U.S." id="map-us" />
+
+<GeoPcaChart data={geoUS} region="the U.S." id="pca-us" />
 
 ## Tech & Approach
 

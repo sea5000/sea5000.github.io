@@ -1,0 +1,151 @@
+---
+/**
+ * Geo-Quiz confusion map: every place at its rough real position (approximate
+ * centroids; Alaska and Hawaii moved, as on most U.S. maps), with a line between two
+ * places players mixed up at least 3 times, both directions added. Line weight =
+ * how often. Nothing is lost to dimension reduction. Dots shade by share correct.
+ * Data: src/data/geoquiz-*.json, built from GEO-QUIZ-Analysis 5-5-25 aggregate
+ * confusion matrices (no personal data). Hover or focus + arrow keys to explore.
+ */
+interface Node { n: string; c: string; lat: number; lon: number; p: number; sum: number }
+interface Pair { a: string; b: string; n: number }
+interface Props { data: { nodes: Node[]; pairs: Pair[]; wrong: number; shown: number }; region: string; id: string }
+const { data, region, id } = Astro.props;
+const W = 640, H = 460, pad = 28;
+const lat0 = data.nodes.reduce((s, d) => s + d.lat, 0) / data.nodes.length;
+const k = Math.cos((lat0 * Math.PI) / 180);
+const px = data.nodes.map((d) => d.lon * k), py = data.nodes.map((d) => -d.lat);
+const [x0, x1, y0, y1] = [Math.min(...px), Math.max(...px), Math.min(...py), Math.max(...py)];
+const s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
+const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+const pos = new Map(data.nodes.map((d) => [d.n, { x: ox + (d.lon * k - x0) * s, y: oy + (-d.lat - y0) * s }]));
+const nMax = data.pairs[0]?.n ?? 1;
+const pLo = Math.min(...data.nodes.map((d) => d.p)), pHi = Math.max(...data.nodes.map((d) => d.p));
+const shade = (p: number) => (0.15 + (0.85 * (p - pLo)) / (pHi - pLo || 1)).toFixed(3);
+const nodes = [...data.nodes].sort((a, b) => pos.get(a.n)!.x - pos.get(b.n)!.x);
+// Label the places in the strongest pairs, skipping any label that would collide.
+// Text boxes are estimated (6 px per character at 11 px); a label is skipped if its box
+// hits another label's box. Every other dot gets its two-letter code instead.
+const short = (n: string) => n.replace('Bosnia and Herzegovina', 'Bosnia').replace('Türkiye / Turkey', 'Türkiye').replace('United Kingdom', 'UK');
+type Box = { x0: number; x1: number; y0: number; y1: number };
+const boxes: Box[] = [];
+const labels: { n: string; x: number; y: number; end: boolean }[] = [];
+const hit = (b: Box) => boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+for (const pr of data.pairs.slice(0, 16)) for (const n of [pr.a, pr.b]) {
+  if (labels.some((l) => l.n === n)) continue;
+  const q = pos.get(n)!, w = short(n).length * 6, end = q.x > W * 0.6;
+  const b = { x0: end ? q.x - 8 - w : q.x + 8, x1: end ? q.x - 8 : q.x + 8 + w, y0: q.y - 18, y1: q.y - 4 };
+  if (hit(b)) continue;
+  boxes.push(b); labels.push({ n, x: q.x, y: q.y, end });
+}
+const named = new Set(labels.map((l) => l.n));
+const codes = data.nodes.filter((d) => !named.has(d.n)).map((d) => ({ c: d.c, ...pos.get(d.n)! }));
+const top = data.pairs.slice(0, 3).map((p) => `${p.a} and ${p.b} (${p.n})`).join(', ');
+const share = Math.round((data.shown / data.wrong) * 100);
+// Per node: its links, strongest first, for the tooltip.
+const links = Object.fromEntries(data.nodes.map((d) => [d.n, data.pairs.filter((p) => p.a === d.n || p.b === d.n).map((p) => [p.a === d.n ? p.b : p.a, p.n])]));
+const tip = nodes.map((d) => ({ n: d.n, p: Math.round(d.p * 100), sum: d.sum, l: links[d.n].slice(0, 3), ...pos.get(d.n)! }));
+---
+
+<figure class="gm" data-gm data-nodes={JSON.stringify(tip)}>
+  <figcaption class="gm-title">
+    Which {region === 'Europe' ? 'countries' : 'states'} players mixed up, {region}
+    <span>A line joins two places confused at least 3 times; thicker means more often. Darker dots were found more often.</span>
+  </figcaption>
+  <div class="gm-plot" tabindex="0" aria-describedby={`${id}-keys`}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={`Map of ${data.nodes.length} places in ${region} with lines between places players confused. Most confusions are between neighbors. The strongest pairs: ${top}. A table follows.`}>
+      {data.pairs.map((p) => {
+        const a = pos.get(p.a)!, b = pos.get(p.b)!;
+        return <line class="lk" data-a={p.a} data-b={p.b} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke-width={(0.8 + (4.2 * p.n) / nMax).toFixed(2)} />;
+      })}
+      {nodes.map((d, i) => { const q = pos.get(d.n)!; return <circle class="nd" data-i={i} cx={q.x} cy={q.y} r="5" style={`--p:${shade(d.p)}`}><title>{`${d.n}: ${Math.round(d.p * 100)}% correct`}</title></circle>; })}
+      {codes.map((c) => <text class="cd" x={c.x + 7} y={c.y + 3}>{c.c}</text>)}
+      {labels.map((l) => <text class="lb" x={l.x + (l.end ? -8 : 8)} y={l.y - 7} text-anchor={l.end ? 'end' : 'start'}>{short(l.n)}</text>)}
+      <circle class="ring" data-ring r="9" visibility="hidden" />
+    </svg>
+    <div class="gm-tip" data-tip hidden></div>
+  </div>
+  <p id={`${id}-keys`} class="gm-note">Hover a dot, or focus the map and use the arrow keys, to see what each place was mistaken for. The lines cover {share}% of all {data.wrong} wrong answers; the rest are scattered one-off or two-off mix-ups. Positions are rough centers{region === 'Europe' ? ', with the smallest states nudged apart so their links show.' : '; Alaska and Hawaii are moved, as on most U.S. maps.'}</p>
+  <p class="visually-hidden" aria-live="polite" data-announce></p>
+  <details class="gm-table">
+    <summary>Show the confused pairs as a table</summary>
+    <div class="gm-scroll" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Pair</th><th scope="col">Times confused</th></tr></thead>
+        <tbody>{data.pairs.map((p) => <tr><th scope="row">{p.a} and {p.b}</th><td>{p.n}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gm]').forEach((fig) => {
+    type N = { n: string; p: number; sum: number; l: [string, number][]; x: number; y: number };
+    const data: N[] = JSON.parse(fig.dataset.nodes!);
+    const plot = fig.querySelector<HTMLElement>('.gm-plot')!;
+    const svg = plot.querySelector('svg')!;
+    const tip = plot.querySelector<HTMLElement>('[data-tip]')!;
+    const ring = plot.querySelector<SVGCircleElement>('[data-ring]')!;
+    const announce = fig.querySelector<HTMLElement>('[data-announce]')!;
+    const lines = [...svg.querySelectorAll<SVGLineElement>('.lk')];
+    const W = svg.viewBox.baseVal.width;
+    let cur = -1;
+    const show = (i: number) => {
+      cur = i;
+      const d = data[i];
+      ring.setAttribute('cx', String(d.x)); ring.setAttribute('cy', String(d.y)); ring.setAttribute('visibility', 'visible');
+      svg.classList.add('focus');
+      lines.forEach((l) => l.classList.toggle('on', l.dataset.a === d.n || l.dataset.b === d.n));
+      const with_ = d.l.length ? d.l.map(([n, c]) => `${n} (${c})`).join(', ') : 'nothing more than twice';
+      tip.innerHTML = `<b>${d.n}</b><span>Found ${d.p}% of the ${d.sum} times asked</span><span>Mixed up with ${with_}</span>`;
+      tip.hidden = false;
+      const r = svg.getBoundingClientRect(), f = r.width / W;
+      tip.style.left = `${Math.max(4, Math.min(d.x * f + 12, r.width - tip.offsetWidth - 4))}px`;
+      tip.style.top = `${d.y * f + 14}px`;
+      return `${d.n}: found ${d.p}% of the time; mixed up with ${with_}.`;
+    };
+    const hide = () => { ring.setAttribute('visibility', 'hidden'); tip.hidden = true; svg.classList.remove('focus'); };
+    svg.querySelectorAll<SVGCircleElement>('.nd').forEach((c) => {
+      c.addEventListener('pointerenter', () => show(Number(c.dataset.i)));
+      c.addEventListener('pointerleave', () => { if (document.activeElement !== plot) hide(); });
+    });
+    plot.addEventListener('keydown', (e) => {
+      const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
+      let i = cur < 0 ? 0 : cur;
+      if (step) i += step;
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = data.length - 1;
+      else if (e.key === 'Escape') { hide(); return; }
+      else return;
+      e.preventDefault();
+      announce.textContent = show((i + data.length) % data.length);
+    });
+    plot.addEventListener('focus', () => show(cur < 0 ? 0 : cur));
+    plot.addEventListener('blur', hide);
+  });
+</script>
+
+<style>
+  .gm { --c-dot: #00907f; --c-link: #c05621; margin: 2rem 0; }
+  :global([data-theme='dark']) .gm { --c-dot: #22a693; --c-link: #ec8a4b; }
+  .gm-title { font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+  .gm-title span { display: block; font-weight: 400; font-size: 0.9rem; color: var(--ink-2); }
+  .gm-plot { position: relative; margin-top: 0.6rem; }
+  .gm-plot:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; border-radius: 4px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .lk { stroke: var(--c-link); stroke-linecap: round; opacity: 0.55; }
+  svg.focus .lk { opacity: 0.12; }
+  svg.focus .lk.on { opacity: 0.95; }
+  .nd { fill: color-mix(in srgb, var(--c-dot) calc(var(--p) * 100%), var(--paper)); stroke: var(--c-dot); stroke-width: 1.25; cursor: pointer; }
+  .cd { fill: var(--ink-2); font-size: 9px; pointer-events: none; font-family: var(--font-mono, monospace); }
+  .lb { fill: var(--ink); font-size: 11px; pointer-events: none; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+  .ring { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+  .gm-tip { position: absolute; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 0.45rem 0.6rem; font-size: 0.8rem; display: grid; gap: 0.15rem; box-shadow: 0 4px 14px rgb(0 0 0 / 0.12); max-width: 17rem; }
+  .gm-tip[hidden] { display: none; }
+  .gm-note { font-size: 0.85rem; color: var(--ink-2); margin-top: 0.4rem; }
+  .gm-table { margin-top: 0.75rem; font-size: 0.85rem; }
+  .gm-scroll { max-height: 16rem; overflow: auto; }
+  .gm-table table { border-collapse: collapse; width: 100%; }
+  .gm-table th, .gm-table td { text-align: left; padding: 0.2rem 0.6rem; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+</style>

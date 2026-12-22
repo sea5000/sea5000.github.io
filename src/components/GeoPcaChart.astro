@@ -3,13 +3,17 @@
  * Theme-aware SVG replacement for the Geo-Quiz PCA plots (matplotlib PNGs).
  * Data: GEO-QUIZ-Analysis, 5-5-25 pull, PCA/5-5-25-PCA-COMBINED-*.csv (an aggregate
  * matrix of which place players clicked for each place asked; no personal data).
- * Recomputed with the repo's own settings (StandardScaler, PCA 2 components whitened,
- * KMeans k=8, random_state 2); cluster labels match the saved file exactly.
- * Each point: x, y (PC1, PC2), c (cluster), p (share correct), sum (times asked),
+ * The original PCA ran on raw counts, where correct answers dominate and two
+ * components held about 8% of the variation. This one runs on each place's wrong
+ * answers as shares (diagonal removed), for places with at least 5 wrong answers
+ * (fewer makes a share row spiky), which lifts that to 22% (Europe) and 27% (U.S.).
+ * The places left out are listed in `never`.
+ * Each point: x, y (PC1, PC2), p (share correct), sum (times asked),
  * w ([most common wrong answer, count]). Hover or focus + arrow keys show details.
  */
-interface Pt { n: string; x: number; y: number; c: number; p: number; sum: number; w: [string, number] | null }
-interface Props { data: { var: number[]; pts: Pt[] }; region: string; id: string }
+interface Pt { n: string; x: number; y: number; p: number; sum: number; w: [string, number] | null }
+interface Props { data: { var: number[]; pts: Pt[]; never: string[] }; region: string; id: string }
+const list = (a: string[]) => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 const { data, region, id } = Astro.props;
 const pts = [...data.pts].sort((a, b) => a.x - b.x);
 const W = 640, H = 420, m = { t: 16, r: 16, b: 40, l: 40 };
@@ -34,14 +38,14 @@ const pLo = Math.min(...pts.map((p) => p.p)), pHi = Math.max(...pts.map((p) => p
 const shade = (p: number) => (0.15 + 0.85 * (p - pLo) / (pHi - pLo || 1)).toFixed(3);
 const varPct = Math.round((data.var[0] + data.var[1]) * 100);
 const pctFmt = (p: number) => `${Math.round(p * 100)}%`;
-const tipData = pts.map((p) => ({ n: p.n, p: pctFmt(p.p), sum: p.sum, w: p.w, c: p.c + 1, x: sx(p.x), y: sy(p.y) }));
+const tipData = pts.map((p) => ({ n: p.n, p: pctFmt(p.p), sum: p.sum, w: p.w, x: sx(p.x), y: sy(p.y) }));
 const hardest = [...pts].sort((a, b) => a.p - b.p).slice(0, 3);
 ---
 
 <figure class="gp" data-gp data-pts={JSON.stringify(tipData)}>
   <figcaption class="gp-title">
-    Which {region === 'Europe' ? 'countries' : 'states'} players confused, {region}
-    <span>Combined responses, 5 May 2025 pull. Darker dots were found more often (lightest {Math.round(pLo * 100)}%, darkest {Math.round(pHi * 100)}% correct).</span>
+    The same mix-ups as a PCA, {region}
+    <span>Principal components of what each place was mistaken for. Darker dots were found more often (lightest {Math.round(pLo * 100)}%, darkest {Math.round(pHi * 100)}% correct).</span>
   </figcaption>
   <div class="gp-plot" tabindex="0" aria-describedby={`${id}-keys`}>
     <svg viewBox={`0 0 ${W} ${H}`} role="img"
@@ -60,15 +64,15 @@ const hardest = [...pts].sort((a, b) => a.p - b.p).slice(0, 3);
     </svg>
     <div class="gp-tip" data-tip hidden></div>
   </div>
-  <p id={`${id}-keys`} class="gp-note">Hover a dot, or focus the chart and use the arrow keys. Places that sit apart were mixed up with a distinct set of neighbors. The two components hold only {varPct}% of the variation, so read the groupings loosely.</p>
+  <p id={`${id}-keys`} class="gp-note">Hover a dot, or focus the chart and use the arrow keys. Places that sit close were mistaken for the same things. Run on wrong answers only, the two components hold {varPct}% of the variation (on raw counts, where right answers swamp everything, it was about 8%). That is still a minority, because most places were confused with only one or two neighbors: the map above shows those links directly.{data.never.length > 0 && ` Left out, with fewer than 5 wrong answers each: ${list(data.never)}.`}</p>
   <p class="visually-hidden" aria-live="polite" data-announce></p>
   <details class="gp-table">
     <summary>Show every place as a table</summary>
     <div class="gp-scroll" tabindex="0">
       <table>
-        <thead><tr><th scope="col">Place</th><th scope="col">Correct</th><th scope="col">Asked</th><th scope="col">Most common wrong answer</th><th scope="col">Cluster</th></tr></thead>
+        <thead><tr><th scope="col">Place</th><th scope="col">Correct</th><th scope="col">Asked</th><th scope="col">Most common wrong answer</th></tr></thead>
         <tbody>{[...pts].sort((a, b) => a.p - b.p).map((p) => (
-          <tr><th scope="row">{p.n}</th><td>{pctFmt(p.p)}</td><td>{p.sum}</td><td>{p.w ? `${p.w[0]} (${p.w[1]})` : '·'}</td><td>{p.c + 1}</td></tr>
+          <tr><th scope="row">{p.n}</th><td>{pctFmt(p.p)}</td><td>{p.sum}</td><td>{p.w ? `${p.w[0]} (${p.w[1]})` : '·'}</td></tr>
         ))}</tbody>
       </table>
     </div>
@@ -86,7 +90,7 @@ const hardest = [...pts].sort((a, b) => a.p - b.p).slice(0, 3);
     const announce = fig.querySelector('[data-announce]');
     const data = JSON.parse(fig.dataset.pts);
     let cur = -1;
-    const text = (d) => `${d.n}: found ${d.p} of the ${d.sum} times it was asked` + (d.w ? `; most common wrong answer ${d.w[0]} (${d.w[1]})` : '') + `; cluster ${d.c}`;
+    const text = (d) => `${d.n}: found ${d.p} of the ${d.sum} times it was asked` + (d.w ? `; most common wrong answer ${d.w[0]} (${d.w[1]})` : '');
     const show = (i) => {
       cur = i;
       const d = data[i];
