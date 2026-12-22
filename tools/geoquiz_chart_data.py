@@ -1,6 +1,8 @@
 """Build Geo-Quiz chart data (src/data/geoquiz-*.json) from the saved aggregate confusion
 matrices in ../GEO-QUIZ-Analysis. Writes improved PCA (wrong-answer shares) and confusion-map pairs."""
-import json, numpy as np, pandas as pd
+import json
+from pathlib import Path
+import numpy as np, pandas as pd
 from sklearn.decomposition import PCA
 EU = {"Andorra": (42.5, 1.5), "Albania": (41.1, 20.0), "Austria": (47.6, 14.1), "Bosnia and Herzegovina": (44.2, 17.8),
  "Belgium": (50.6, 4.6), "Bulgaria": (42.7, 25.3), "Belarus": (53.7, 28.0), "Switzerland": (46.8, 8.2), "Cyprus": (35.1, 33.2),
@@ -25,8 +27,9 @@ US = {"Alabama": (32.8, -86.8), "Alaska": (26.5, -116.0), "Arizona": (34.3, -111
 EUC = dict(zip(EU, "AD AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GR HR HU IE IS IT LI LT LU LV MT MC MD ME MK NL NO PL PT RS RU RO SE SI SK SM VA TR UK UA".split()))
 USC = dict(zip(US, "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()))
 MIN_WRONG = 5  # PCA rows need enough wrong answers for their shares to mean something
-SRC = "/home/spencer/Code/GEO-QUIZ-Analysis/5-5-25 Data/PCA/5-5-25-PCA-COMBINED-{}.csv"
-OUT = "/home/spencer/Code/sea5000.github.io/src/data/geoquiz-{}.json"
+ROOT = Path(__file__).resolve().parent.parent
+SRC = str(ROOT.parent / "GEO-QUIZ-Analysis/5-5-25 Data/PCA/5-5-25-PCA-COMBINED-{}.csv")
+OUT = str(ROOT / "src/data/geoquiz-{}.json")
 for key, f, cen, codes in [("europe", "EUMAP", EU, EUC), ("us", "USMAP", US, USC)]:
     df = pd.read_csv(SRC.format(f))
     names = df.iloc[:, 0].tolist(); M = df.iloc[:, 1:-4].to_numpy(float)
