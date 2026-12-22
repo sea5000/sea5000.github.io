@@ -38,7 +38,7 @@ const up = (f0: number, v: number) => (f0 * C) / (C - v), down = (f0: number, v:
 
 <section class="dp" aria-labelledby="dp-title" data-dp>
   <h3 id="dp-title">Simulation: the sound of a passing plane</h3>
-  <p class="dp-intro">This is a sketch of the physics PlaneTracker reads, not its output. Change the plane and watch the tone curve the detector looks for.</p>
+  <p class="dp-intro">A sketch of the physics PlaneTracker reads, not its output. Change the plane and watch the tone curve the detector looks for.</p>
   <div class="dp-inputs">
     <label><span>Engine tone <output data-out="f0">{def.f0} Hz</output></span>
       <input type="range" min="60" max="200" step="1" value={def.f0} data-in="f0" /></label>
@@ -59,13 +59,13 @@ const up = (f0: number, v: number) => (f0 * C) / (C - v), down = (f0: number, v:
       <line class="f0" data-f0line x1={m.l} x2={m.l + iw} y1={sy(def.f0)} y2={sy(def.f0)} />
       <path class="curve" d={d0} data-curve />
     </svg>
-    <figcaption>Solid line: tone heard. Dashed: the engine's own tone. Closer passes slide faster; faster planes spread further apart.</figcaption>
+    <figcaption>Solid: tone heard. Dashed: the engine's own tone. Closer passes slide faster; faster planes spread the two tones further apart.</figcaption>
   </figure>
   <output class="dp-read" aria-live="polite" data-read>
     Heard <b>{up(def.f0, def.v).toFixed(1)} Hz</b> on approach and <b>{down(def.f0, def.v).toFixed(1)} Hz</b> leaving. From those two tones alone: speed = c × (high − low) ÷ (high + low) = <b>{def.v} m/s</b>.
   </output>
   <p class="dp-play"><button type="button" class="dp-btn" data-play aria-pressed="false">Play the flyover</button> <span>10× faster than real time. Starts quiet.</span></p>
-  <p class="dp-note">Simplified: straight, level flight, still air, one pure tone. Real engines, wind and ground echoes are why real recordings are still the hard part.</p>
+  <p class="dp-note">Simplified: straight, level flight, still air, one pure tone. Real engines, wind and ground echoes are why real recordings are still hard.</p>
 </section>
 
 <script define:vars={{ C, W, m, iw, ih, T, fMax, fMin }}>

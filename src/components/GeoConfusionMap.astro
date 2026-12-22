@@ -66,7 +66,7 @@ const tip = nodes.map((d) => ({ n: d.n, p: Math.round(d.p * 100), sum: d.sum, l:
     </svg>
     <div class="gm-tip" data-tip hidden></div>
   </div>
-  <p id={`${id}-keys`} class="gm-note">Hover a dot, or focus the map and use the arrow keys, to see what each place was mistaken for. The lines cover {share}% of all {data.wrong} wrong answers; the rest are scattered one-off or two-off mix-ups. Positions are rough centers{region === 'Europe' ? ', with the smallest states nudged apart so their links show.' : '; Alaska and Hawaii are moved, as on most U.S. maps.'}</p>
+  <p id={`${id}-keys`} class="gm-note">Hover a dot, or focus the map and use the arrow keys, to see what each place was mistaken for. Lines cover {share}% of all {data.wrong} wrong answers; the rest are one- or two-time mix-ups. Positions are rough centers{region === 'Europe' ? ', with the smallest countries nudged apart so their links show.' : '; Alaska and Hawaii are moved, as on most U.S. maps.'}</p>
   <p class="visually-hidden" aria-live="polite" data-announce></p>
   <details class="gm-table">
     <summary>Show the confused pairs as a table</summary>

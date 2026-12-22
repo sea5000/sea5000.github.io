@@ -64,7 +64,7 @@ const hardest = [...pts].sort((a, b) => a.p - b.p).slice(0, 3);
     </svg>
     <div class="gp-tip" data-tip hidden></div>
   </div>
-  <p id={`${id}-keys`} class="gp-note">Hover a dot, or focus the chart and use the arrow keys. Places that sit close were mistaken for the same things. Run on wrong answers only, the two components hold {varPct}% of the variation (on raw counts, where right answers swamp everything, it was about 8%). That is still a minority, because most places were confused with only one or two neighbors: the map above shows those links directly.{data.never.length > 0 && ` Left out, with fewer than 5 wrong answers each: ${list(data.never)}.`}</p>
+  <p id={`${id}-keys`} class="gp-note">Hover a dot, or focus the chart and use the arrow keys. Places close together were mistaken for the same things. On wrong answers only, the two components hold {varPct}% of the variation (about 8% on raw counts, where right answers swamp everything). Still a minority, since most places were confused with just one or two neighbors; the map above shows those links directly.{data.never.length > 0 && ` Left out (under 5 wrong answers each): ${list(data.never)}.`}</p>
   <p class="visually-hidden" aria-live="polite" data-announce></p>
   <details class="gp-table">
     <summary>Show every place as a table</summary>

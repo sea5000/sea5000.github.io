@@ -2,7 +2,7 @@
 title: "Stock Analyzer"
 seoTitle: "Stock Analyzer · a conversational AI analyst for your own portfolio"
 description: "Stock Analyzer: a conversational AI analyst built on LangGraph that reads live market data, tracks every lot you bought, and audits your portfolio against an S&P 500 sector benchmark."
-summary: "A stock-market analyst you talk to, built on LangGraph. Eleven tools read live market data and audit your own portfolio against an S&P 500 sector benchmark, then stream the answer back as Markdown."
+summary: "A stock-market analyst you talk to, built on LangGraph. Twelve tools read live market data, audit your own portfolio against an S&P 500 sector benchmark and forecast one-month downside risk, then stream the answer back as Markdown."
 lead: "A stock-market analyst you talk to, built around your own brokerage portfolio. You ask in plain English; it calls tools, works through the numbers, and streams the answer back as Markdown. The default setup runs entirely on your machine: a local Ollama model, your lots in a local file, and the only network calls are the market feeds for the tickers you ask about."
 question: "Is my position too concentrated, which sector am I short on, and where should the next dollar go?"
 kind: "AI agent"
@@ -26,7 +26,7 @@ links:
 cover: "../../assets/img/stock-analyzer-overview.png"
 coverAlt: "Stock Analyzer chat interface answering a portfolio question"
 facts:
-  - value: "11"
+  - value: "12"
     label: "agent tools"
   - value: "35%"
     label: "single-holding concentration flag"
@@ -46,13 +46,25 @@ So I built one. An analyst that knows my portfolio the way a person would, reads
 
 ## What it does
 
-The core is a LangGraph ReAct agent with eleven tools. It splits into two groups: a market side that pulls live data, and a portfolio side that works through my own holdings.
+The core is a LangGraph ReAct agent with twelve tools. It splits into two groups: a market side that pulls live data, and a portfolio side that works through my own holdings.
 
 - **Market tools:** current price, historical series for a ticker, balance sheet, key ratios, recent news, analyst recommendations, and a company profile. Responses are cached for sixty seconds so a chain of tool calls does not hammer the API.
-- **Portfolio tools:** a summary of my positions with live valuation, a diversification audit against an S&P 500 sector benchmark, forward-looking next-buy recommendations, and a tool that records a lot the moment I buy something.
+- **Portfolio tools:** a summary of my positions with live valuation, a diversification audit against an S&P 500 sector benchmark, forward-looking next-buy recommendations, a tool that records a lot the moment I buy something, and a one-month downside-risk forecast (below).
 - **The portfolio engine does the math.** Every lot’s cost basis, current value, and unrealized P&L in dollars and percent, aggregated per ticker and across the whole portfolio. The deterministic numbers are computed in code, so the model reasons about results instead of doing arithmetic.
 - **The risk flags.** A single holding over **35%** of the portfolio is a high-risk concentration; the top three over **60%** is a moderate one. Any sector more than fifteen points overweight, or more than five points underweight (or missing entirely), comes back as a flagged gap.
 - **Next buys, not just warnings.** It screens high-quality candidates in the underweight sectors and proposes concrete moves: ticker, estimated share count, and dollar allocation.
+
+## Downside-risk forecast
+
+One question per holding: what's the chance it closes 10%+ below today's price at some point in the next 21 trading days? The math is in code; the agent just reports the number, how it was made, its track record and any warnings.
+
+- **Volatility rule.** Treat price as a random walk with the stock's recent volatility, use the reflection principle (with a correction for daily, not continuous, prices), then calibrate it, since raw it runs high.
+- **Model.** A logistic regression on the rule plus drawdown, momentum and market volatility, written in plain NumPy and calibrated the same way.
+- **Tested walk-forward, 2011 to 2026.** Each year is forecast using only data known before it started: about 39,000 forecasts on 49 large US stocks and ETFs.
+- **The rule won.** It beats the base rate by 5.8% Brier skill; the model gets 6.0% but is ahead in only 7 of 16 years. The code serves the model only if it clearly wins in most years, so the simpler rule is served. Forecasts of 20 to 30% came true 22% of the time.
+- **Fallbacks.** Short price history or inputs outside the tested range switch to a simpler method or add a warning, and the answer says which.
+
+It's a one-month risk estimate, not a price prediction. The test universe is today's large companies, so failed ones are missing and real risk is likely a bit higher.
 
 <Figure src={stock_analyzer_overview} alt="The Stock Analyzer chat dashboard running on sample portfolio data" caption="The chat and portfolio dashboard on sample data: a conversational analyst on the left, the lot ledger and risk readout on the right." />
 
@@ -69,9 +81,9 @@ The default is fully local, with a cloud option a config flip away:
   { title: 'Plain-English question' },
   { title: 'FastAPI <code>:8888</code>' },
   { title: 'LangGraph ReAct agent', note: 'In-memory checkpointer, streaming ChatOpenAI client' },
-  { title: '11 tools', branches: [
+  { title: '12 tools', branches: [
     { title: 'Market', note: 'Price, history, ratios, news, analyst calls, profile → Yahoo Finance (60s cache)' },
-    { title: 'Portfolio', note: 'Summary, diversification audit, next buys, add lot → local <code>portfolio.json</code> + analytics math' },
+    { title: 'Portfolio', note: 'Summary, diversification audit, next buys, add lot, downside forecast → local <code>portfolio.json</code> + analytics math' },
   ] },
   { title: 'Streamed Markdown answer', note: 'Plus the same REST surface: live valuation, sector breakdown, risk flags' },
 ]}
@@ -82,13 +94,14 @@ The default is fully local, with a cloud option a config flip away:
       |                   (in-memory checkpointer,
       |                    streaming ChatOpenAI client)
       v
-  11 tools
+  12 tools
       |
   ├─ market:   price, history, ratios, news,
   │            analyst calls, profile   -> Yahoo Finance (60s cache)
   │
   └─ portfolio: summary, diversification audit,
-               next buys, add lot       -> local portfolio.json
+               next buys, add lot,      -> local portfolio.json
+               downside forecast
                                              + analytics math
       |
       v

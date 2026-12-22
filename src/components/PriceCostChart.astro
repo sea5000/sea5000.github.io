@@ -80,9 +80,9 @@ const fmtMonth = (s: string) =>
     </svg>
     <div class="pc-tip" data-tip hidden></div>
   </div>
-  <p id="pc-keys" class="pc-keys">Hover the chart, or focus it and use the arrow keys, to read each month.</p>
+  <p id="pc-keys" class="pc-keys">Hover, or focus the chart and use the arrow keys, to read each month.</p>
   <p class="visually-hidden" aria-live="polite" data-announce></p>
-  <p class="pc-fit-note">Dashed line: price predicted from gas-plant cost by a line fitted on 2019 to 2020 only (price = {fa.toFixed(1)} + {fb.toFixed(2)} × cost). Given each month's actual gas and carbon prices, it misses 2022 by €{Math.round(mae22)}/MWh on average ({(mae22 / mean22 * 100).toFixed(1)}% of the €{Math.round(mean22)} mean). The link holds out of sample, but it explains prices; it doesn't forecast them, since it needs that month's gas price.</p>
+  <p class="pc-fit-note">Dashed line: price from gas-plant cost, fitted on 2019 to 2020 only (price = {fa.toFixed(1)} + {fb.toFixed(2)} × cost). Fed each month's actual gas and carbon prices, it misses 2022 by €{Math.round(mae22)}/MWh on average ({(mae22 / mean22 * 100).toFixed(1)}% of the €{Math.round(mean22)} mean). So the link holds out of sample, but it explains prices rather than forecasting them: it needs that month's gas price.</p>
   <details class="pc-table">
     <summary>Show the data as a table</summary>
     <div class="pc-scroll" tabindex="0">
