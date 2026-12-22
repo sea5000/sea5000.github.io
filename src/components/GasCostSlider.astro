@@ -1,0 +1,105 @@
+---
+/**
+ * Gas and carbon sliders for the Austrian power page: set a gas price and a carbon
+ * price and read the running cost of a typical gas plant, with the same formula
+ * the assessment uses (power-assessment-2022, evidence.py): gas / 50% efficiency
+ * + 0.37 t CO2 per MWh x carbon price. Also shows the month in the data whose cost
+ * was closest, and what power actually cost then. Server-renders August 2022 so it
+ * reads correctly without JS. Native range inputs, no motion.
+ */
+import data from '../data/at-power-monthly.json';
+
+// Gas €/MWh thermal and EU ETS €/t, from power-assessment-2022/data/monthly.csv.
+const presets = [
+  { id: '2019-01', label: 'Jan 2019', gas: 21.4, co2: 23.03 },
+  { id: '2022-08', label: 'Aug 2022 peak', gas: 235.73, co2: 87.45 },
+  { id: '2025-11', label: 'Nov 2025', gas: 30.57, co2: 80.98 },
+];
+const start = presets[1];
+const cost = (gas: number, co2: number) => gas / 0.5 + 0.37 * co2;
+const nearest = (c: number) => data.reduce((a, d) => (Math.abs(d.cost - c) < Math.abs(a.cost - c) ? d : a), data[0]);
+const fmtMonth = (s: string) =>
+  new Date(`${s}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const c0 = cost(start.gas, start.co2), n0 = nearest(c0);
+const SCALE = 550; // € per MWh at the right end of the bar, same as the chart's axis
+---
+
+<section class="gcs" aria-labelledby="gcs-title" data-gcs>
+  <h3 id="gcs-title">Try it: what does a gas plant cost to run?</h3>
+  <p class="gcs-intro">Move the gas and carbon prices and see the running cost the assessment compares with the power price.</p>
+  <div class="gcs-presets" role="group" aria-label="Presets">
+    {presets.map((p) => (
+      <button type="button" class="gcs-preset" data-gas={p.gas} data-co2={p.co2} aria-pressed={p === start ? 'true' : 'false'}>{p.label}</button>
+    ))}
+  </div>
+  <div class="gcs-inputs">
+    <label>
+      <span>Gas price <output data-out="gas">€{start.gas.toFixed(0)}</output> per MWh (thermal)</span>
+      <input type="range" min="5" max="250" step="0.5" value={start.gas} data-in="gas" />
+    </label>
+    <label>
+      <span>Carbon price <output data-out="co2">€{start.co2.toFixed(0)}</output> per tonne CO₂</span>
+      <input type="range" min="10" max="110" step="0.5" value={start.co2} data-in="co2" />
+    </label>
+  </div>
+  <div class="gcs-bar" aria-hidden="true">
+    <span class="gcs-gas" data-bar="gas" style={`width:${(start.gas / 0.5 / SCALE) * 100}%`}></span><span class="gcs-co2" data-bar="co2" style={`width:${(0.37 * start.co2 / SCALE) * 100}%`}></span>
+  </div>
+  <p class="gcs-legend" aria-hidden="true"><i class="k-gas"></i>Gas (÷ 50% efficiency) <i class="k-co2"></i>Carbon (0.37 t per MWh)</p>
+  <output class="gcs-result" aria-live="polite" data-result>
+    A typical gas plant costs about <b>€{Math.round(c0)}</b> per MWh to run. The closest month in the data is {fmtMonth(n0.m)} (cost €{n0.cost}), when Austrian power averaged <b>€{n0.price}</b>.
+  </output>
+  <p class="gcs-honest">This is a plant's running cost, not a price forecast. The two tracked closely from 2019 to 2025 because gas plants usually set the price.</p>
+</section>
+
+<script define:vars={{ data, SCALE }}>
+  document.querySelectorAll('[data-gcs]').forEach((root) => {
+    const gas = root.querySelector('[data-in="gas"]');
+    const co2 = root.querySelector('[data-in="co2"]');
+    const out = (k) => root.querySelector(`[data-out="${k}"]`);
+    const bar = (k) => root.querySelector(`[data-bar="${k}"]`);
+    const result = root.querySelector('[data-result]');
+    const presets = [...root.querySelectorAll('.gcs-preset')];
+    const fmt = (s) => new Date(`${s}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const update = () => {
+      const g = Number(gas.value), c = Number(co2.value);
+      const cost = g / 0.5 + 0.37 * c;
+      const n = data.reduce((a, d) => (Math.abs(d.cost - cost) < Math.abs(a.cost - cost) ? d : a), data[0]);
+      out('gas').textContent = `€${g.toFixed(0)}`;
+      out('co2').textContent = `€${c.toFixed(0)}`;
+      bar('gas').style.width = `${Math.min(100, (g / 0.5 / SCALE) * 100)}%`;
+      bar('co2').style.width = `${Math.min(100, (0.37 * c / SCALE) * 100)}%`;
+      result.innerHTML = `A typical gas plant costs about <b>€${Math.round(cost)}</b> per MWh to run. The closest month in the data is ${fmt(n.m)} (cost €${n.cost}), when Austrian power averaged <b>€${n.price}</b>.`;
+      presets.forEach((p) => p.setAttribute('aria-pressed', String(Number(p.dataset.gas) === g && Number(p.dataset.co2) === c)));
+    };
+    gas.addEventListener('input', update);
+    co2.addEventListener('input', update);
+    presets.forEach((p) => p.addEventListener('click', () => { gas.value = p.dataset.gas; co2.value = p.dataset.co2; update(); }));
+  });
+</script>
+
+<style>
+  .gcs { --c-gas: #00907f; --c-co2: #7a6a00; margin: 2rem 0; padding: 1.25rem; border: 1px solid var(--rule); border-radius: 12px; }
+  :global([data-theme='dark']) .gcs { --c-gas: #22a693; --c-co2: #c9b44a; }
+  h3 { font-size: 1.05rem; margin: 0; }
+  .gcs-intro, .gcs-honest { font-size: 0.9rem; color: var(--ink-2); margin-top: 0.35rem; }
+  .gcs-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+  .gcs-preset { min-height: 36px; padding: 0 0.85rem; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .gcs-preset:hover { border-color: var(--ink); }
+  .gcs-preset[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .gcs-inputs { display: grid; gap: 0.9rem; margin-top: 1rem; }
+  @media (min-width: 640px) { .gcs-inputs { grid-template-columns: 1fr 1fr; } }
+  label { display: grid; gap: 0.35rem; font-size: 0.9rem; }
+  output { font-weight: 700; font-variant-numeric: tabular-nums; }
+  input[type='range'] { width: 100%; accent-color: var(--c-gas); }
+  .gcs-bar { display: flex; height: 14px; margin-top: 1.1rem; border-radius: 7px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+  .gcs-gas { background: var(--c-gas); }
+  .gcs-co2 { background: var(--c-co2); }
+  .gcs-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--ink-2); margin-top: 0.4rem; }
+  .gcs-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 0.5rem; }
+  .gcs-legend i:first-child { margin-left: 0; }
+  .k-gas { background: var(--c-gas); }
+  .k-co2 { background: var(--c-co2); }
+  .gcs-result { display: block; margin-top: 0.9rem; font-weight: 400; font-size: 1rem; }
+  .gcs-result b { font-weight: 700; }
+</style>

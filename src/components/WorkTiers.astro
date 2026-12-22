@@ -5,21 +5,62 @@ import FlagshipPanel from './FlagshipPanel.astro';
 import ProjectCard from './ProjectCard.astro';
 import ArchiveRow from './ArchiveRow.astro';
 import { getProjects } from '../lib/projects';
+import { SKILLS, skillsOf } from '../lib/skills';
 
-interface Props { firstTitle: string; id?: string }
-const { firstTitle, id } = Astro.props;
+interface Props { firstTitle: string; id?: string; /** Show the skill filter (Work page). */ filter?: boolean }
+const { firstTitle, id, filter = false } = Astro.props;
 const flagships = await getProjects('flagship');
 const more = await getProjects('more');
 const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b.data.order);
 ---
-<h2 id={id} class="sec-title" data-reveal>{firstTitle}</h2>
-<div class="flags">{flagships.map((p, i) => <FlagshipPanel project={p} flip={i % 2 === 1} />)}</div>
+{filter && (
+  <div class="filter" role="group" aria-labelledby="skill-filter-label" data-skill-filter>
+    <span id="skill-filter-label" class="filter-label">Filter by skill</span>
+    <button type="button" class="chip" aria-pressed="true" data-skill="">All</button>
+    {SKILLS.map((s) => <button type="button" class="chip" aria-pressed="false" data-skill={s.id}>{s.label}</button>)}
+    <p class="filter-status" aria-live="polite" data-filter-status></p>
+  </div>
+)}
+<div data-tier>
+  <h2 id={id} class="sec-title" data-reveal>{firstTitle}</h2>
+  <div class="flags">{flagships.map((p, i) => <div data-skills={skillsOf(p.data.stack, p.data.kind)}><FlagshipPanel project={p} flip={i % 2 === 1} /></div>)}</div>
+</div>
 
-<h2 class="sec-title sec-gap" data-reveal>More work</h2>
-<div class="cards">{more.map((p, i) => <ProjectCard project={p} index={i % 2} />)}</div>
+<div data-tier>
+  <h2 class="sec-title sec-gap" data-reveal>More work</h2>
+  <div class="cards">{more.map((p, i) => <div data-skills={skillsOf(p.data.stack, p.data.kind)}><ProjectCard project={p} index={i % 2} /></div>)}</div>
+</div>
 
-<h2 class="sec-title sec-gap" data-reveal>Archive</h2>
-<ul class="archive">{archive.map((item) => <ArchiveRow item={item} />)}</ul>
+<div data-tier>
+  <h2 class="sec-title sec-gap" data-reveal>Archive</h2>
+  <ul class="archive">{archive.map((item) => <ArchiveRow item={item} skills={skillsOf(item.data.stack)} />)}</ul>
+</div>
+
+<script>
+    const bar = document.querySelector<HTMLElement>('[data-skill-filter]');
+    if (bar) {
+      const chips = [...bar.querySelectorAll<HTMLButtonElement>('[data-skill]')];
+      const status = bar.querySelector<HTMLElement>('[data-filter-status]')!;
+      const items = [...document.querySelectorAll<HTMLElement>('[data-tier] [data-skills]')];
+      const apply = (id: string) => {
+        let shown = 0;
+        for (const el of items) {
+          const on = !id || (el.dataset.skills ?? '').split(' ').includes(id);
+          el.classList.toggle('filtered-out', !on);
+          // Filtered items skip their reveal, so they never sit hidden after a filter change.
+          if (on) { el.querySelectorAll('.pre').forEach((p) => p.classList.add('in')); el.matches('.pre') && el.classList.add('in'); shown++; }
+        }
+        document.querySelectorAll<HTMLElement>('[data-tier]').forEach((t) => {
+          t.classList.toggle('filtered-out', !t.querySelector('[data-skills]:not(.filtered-out)'));
+          if (!t.classList.contains('filtered-out')) t.querySelectorAll('.pre').forEach((p) => p.classList.add('in'));
+        });
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.skill === id)));
+        const label = chips.find((c) => c.dataset.skill === id)?.textContent;
+        status.textContent = id ? `Showing ${shown} of ${items.length} projects: ${label}.` : '';
+      };
+      chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.skill ?? '')));
+    }
+</script>
 
 <style>
   /* Section rules echo the hero trace: a line that draws in and lands on a dot. */
@@ -37,4 +78,11 @@ const archive = (await getCollection('archive')).sort((a, b) => a.data.order - b
   .cards { margin-top: var(--space-7); display: grid; gap: var(--space-8) var(--space-7); }
   @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .archive { margin-top: var(--space-5); list-style: none; padding: 0; }
+  .filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-8); }
+  .filter-label { font-weight: 600; margin-right: var(--space-2); }
+  .chip { min-height: 40px; padding: 0 var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: transparent; color: var(--ink); font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .chip:hover { border-color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .filter-status { flex-basis: 100%; font-size: 0.9rem; color: var(--ink-2); min-height: 1.4em; }
+  :global(.filtered-out) { display: none !important; }
 </style>

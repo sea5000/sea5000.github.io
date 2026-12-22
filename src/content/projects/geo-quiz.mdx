@@ -31,9 +31,12 @@ facts:
     label: "questions per session"
 ---
 
-import Figure from '../../components/Figure.astro';
-import geoquiz_pca_combined_eu from '../../assets/img/geoquiz-pca-combined-eu.png';
-import geoquiz_pca_combined_us from '../../assets/img/geoquiz-pca-combined-us.png';
+import GuessGap from '../../components/GuessGap.astro';
+import GeoPcaChart from '../../components/GeoPcaChart.astro';
+import pcaEurope from '../../data/geoquiz-pca-europe.json';
+import pcaUS from '../../data/geoquiz-pca-us.json';
+
+<GuessGap />
 
 ## Overview
 
@@ -61,9 +64,9 @@ The analysis repo pulls the collected responses, cleans them, and produces choro
 - PCA + k-means (`sklearn`) on standardized correctness/response matrices to reveal clusters of similar answering behaviour · e.g. which countries group together.
 - Tracked data pulls as dated folders with both raw and cleaned CSVs.
 
-<Figure src={geoquiz_pca_combined_eu} alt="PCA output across European countries from the Geography-Quiz analysis" caption="PCA + k-means output across European countries (combined data pull, 5-5-25)." />
+<GeoPcaChart data={pcaEurope} region="Europe" id="pca-eu" />
 
-<Figure src={geoquiz_pca_combined_us} alt="PCA output across U.S. states from the Geography-Quiz analysis" caption="PCA + k-means output across U.S. states (combined data pull, 5-5-25)." />
+<GeoPcaChart data={pcaUS} region="the U.S." id="pca-us" />
 
 ## Tech & Approach
 

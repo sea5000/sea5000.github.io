@@ -1,0 +1,112 @@
+---
+/**
+ * Guess, then see, for the Geo-Quiz page. The reader picks who did better on the
+ * other side's map; the answer opens below with both score distributions as a
+ * build-time SVG. The answer sits in a <details>, so it works without JS.
+ * Counts: GEO-QUIZ-Analysis, 5-5-25 data pull (121 finished quizzes). "U.S." is
+ * origin USA (55); "Europe" is European origins (53, Russia in, Georgia and
+ * Kazakhstan out). Away score = correct answers out of 20 on the other map.
+ */
+const us = [1, 0, 0, 2, 2, 1, 0, 2, 3, 2, 2, 0, 4, 2, 3, 5, 3, 4, 4, 8, 7]; // U.S. players on 20 European countries
+const eu = [2, 5, 8, 5, 9, 5, 3, 0, 1, 1, 4, 1, 1, 1, 0, 1, 1, 1, 1, 2, 1]; // European players on 20 U.S. states
+const n = (h: number[]) => h.reduce((a, b) => a + b, 0);
+const mean = (h: number[]) => h.reduce((a, c, i) => a + c * i, 0) / n(h);
+const mUS = mean(us), mEU = mean(eu);
+
+const W = 640, H = 290, m = { t: 26, r: 16, b: 60, l: 16 };
+const iw = W - m.l - m.r;
+const mid = m.t + (H - m.t - m.b) / 2;
+const half = (H - m.t - m.b) / 2 - 6;
+const max = Math.max(...us, ...eu);
+const bw = iw / 21;
+const x = (i: number) => m.l + i * bw;
+const cx = (v: number) => m.l + (v + 0.5) * bw;
+const bh = (c: number) => (c / max) * half;
+
+const options = [
+  { v: 'us', label: 'U.S. players on European countries' },
+  { v: 'eu', label: 'European players on U.S. states' },
+  { v: 'same', label: 'About the same' },
+];
+---
+
+<section class="gg" aria-labelledby="gg-title" data-gg>
+  <h3 id="gg-title">Guess first: who did better on the other side's map?</h3>
+  <fieldset>
+    <legend class="visually-hidden">Your guess</legend>
+    {options.map((o) => (
+      <label class="gg-opt"><input type="radio" name="gg-guess" value={o.v} /> {o.label}</label>
+    ))}
+  </fieldset>
+  <details class="gg-answer" data-gg-answer>
+    <summary>Show the answer</summary>
+    <p class="gg-feedback" aria-live="polite" data-gg-feedback></p>
+    <p class="gg-headline">U.S. players found <b>{mUS.toFixed(1)}</b> of 20 European countries. European players found <b>{mEU.toFixed(1)}</b> of 20 U.S. states.</p>
+    <figure>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img"
+        aria-label={`Two histograms of away scores out of 20. U.S. players, above the axis, mostly scored 12 to 20, average ${mUS.toFixed(1)}. European players, below, mostly scored 0 to 6, average ${mEU.toFixed(1)}.`}>
+        <text class="gg-lbl" x={m.l} y={m.t - 10}>U.S. players on Europe (n = {n(us)})</text>
+        {us.map((c, i) => c > 0 && <rect class="b-us" x={x(i) + 1} y={mid - bh(c)} width={bw - 2} height={bh(c)} rx="2" />)}
+        {eu.map((c, i) => c > 0 && <rect class="b-eu" x={x(i) + 1} y={mid + 1} width={bw - 2} height={bh(c)} rx="2" />)}
+        <line class="axis" x1={m.l} x2={m.l + iw} y1={mid} y2={mid} />
+        <line class="mean m-us" x1={cx(mUS)} x2={cx(mUS)} y1={mid - half - 4} y2={mid} />
+        <text class="gg-mean" x={cx(mUS) - 6} y={mid - half + 8} text-anchor="end">avg {mUS.toFixed(1)}</text>
+        <line class="mean m-eu" x1={cx(mEU)} x2={cx(mEU)} y1={mid} y2={mid + half + 4} />
+        <text class="gg-mean" x={cx(mEU) + 6} y={mid + half - 2}>avg {mEU.toFixed(1)}</text>
+        <text class="gg-lbl" x={m.l} y={mid + half + 22}>European players on U.S. states (n = {n(eu)})</text>
+        {[0, 5, 10, 15, 20].map((t) => <text class="tick" x={cx(t)} y={H - 8} text-anchor="middle">{t}</text>)}
+        <text class="gg-lbl" x={m.l + iw} y={mid + half + 22} text-anchor="end">correct answers, of 20</text>
+      </svg>
+      <figcaption>Each bar counts players with that score on the other side's map. Above the line: U.S. players on European countries. Below: European players on U.S. states.</figcaption>
+    </figure>
+    <ul class="gg-limits">
+      <li>The gap is 7.7 answers (95% interval 5.6 to 9.6, Welch's t 7.3). It holds in every cut tried.</li>
+      <li>Both groups did well at home: 18.0 and 17.1 of 20.</li>
+      <li>26 of the 53 European players are Austrians. Without them, Europeans average 7.4.</li>
+      <li>Anyone could take the quiz online, so this describes our players, not Americans or Europeans in general. Countries and states are also different tasks.</li>
+    </ul>
+  </details>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gg]').forEach((root) => {
+    const answer = root.querySelector<HTMLDetailsElement>('[data-gg-answer]')!;
+    const fb = root.querySelector<HTMLElement>('[data-gg-feedback]')!;
+    const said: Record<string, string> = {
+      us: 'You guessed U.S. players. Right, and by a wide margin.',
+      eu: 'You guessed European players. It went the other way, by a wide margin.',
+      same: 'You guessed about the same. Not close: the gap is more than a third of the quiz.',
+    };
+    root.classList.add('js');
+    root.querySelectorAll<HTMLInputElement>('input[name="gg-guess"]').forEach((r) =>
+      r.addEventListener('change', () => { fb.textContent = said[r.value]; answer.open = true; }),
+    );
+  });
+</script>
+
+<style>
+  .gg { --c-us: #2b6cb0; --c-eu: #c05621; margin: 2rem 0; padding: 1.25rem; border: 1px solid var(--rule); border-radius: 12px; }
+  :global([data-theme='dark']) .gg { --c-us: #63a4e8; --c-eu: #ec8a4b; }
+  h3 { font-size: 1.05rem; margin: 0; }
+  fieldset { border: 0; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.4rem; }
+  .gg-opt { display: flex; align-items: center; gap: 0.55rem; min-height: 36px; padding: 0 0.75rem; border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+  .gg-opt:hover, .gg-opt:has(input:checked) { border-color: var(--ink); }
+  .gg-opt input { accent-color: var(--ink); width: 1rem; height: 1rem; }
+  .gg-answer { margin-top: 0.9rem; }
+  .gg-answer summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+  /* With JS the answer opens on a guess; the summary stays for re-closing it. */
+  .js .gg-answer:not([open]) summary { color: var(--ink-2); font-weight: 400; }
+  .gg-feedback { font-weight: 700; margin-top: 0.6rem; }
+  .gg-feedback:empty { display: none; }
+  .gg-headline { margin-top: 0.5rem; }
+  figure { margin: 0.8rem 0 0; }
+  svg { width: 100%; height: auto; display: block; }
+  .b-us { fill: var(--c-us); }
+  .b-eu { fill: var(--c-eu); }
+  .axis { stroke: var(--ink-2); stroke-width: 1; }
+  .mean { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; }
+  .gg-lbl, .tick { fill: var(--ink-2); font-size: 12px; }
+  .gg-mean { fill: var(--ink); font-size: 12px; font-weight: 700; }
+  figcaption { font-size: 0.85rem; color: var(--ink-2); margin-top: 0.4rem; }
+  .gg-limits { font-size: 0.9rem; margin-top: 0.8rem; padding-left: 1.1rem; display: grid; gap: 0.3rem; }
+</style>

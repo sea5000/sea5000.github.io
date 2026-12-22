@@ -1,0 +1,160 @@
+---
+/**
+ * Doppler sketch for the PlaneTracker page: a labeled simulation of the tone a
+ * listener hears as a plane flies past in a straight line. Range inputs set the
+ * engine tone, speed and closest distance; the curve is redrawn as SVG and a text
+ * readout gives the tones heard on approach and departure, plus the speed you get
+ * back from them (the first thing PlaneTracker's detector estimates). Sound plays
+ * only on a button press. Server-renders the default curve, so it reads without JS.
+ *
+ * Physics: plane at x = v·t, closest distance d, speed of sound c. A tone emitted at
+ * t arrives at t + r/c and is heard at f0·c / (c + v·x/r). Straight, level flight,
+ * still air, one tone: a simplification, not the detector's full model.
+ */
+const C = 343;
+const W = 640, H = 260, m = { t: 18, r: 18, b: 36, l: 52 };
+const iw = W - m.l - m.r, ih = H - m.t - m.b;
+const T = 30; // seconds either side of closest approach
+const def = { f0: 120, v: 70, d: 600 };
+
+function curve(f0: number, v: number, d: number) {
+  const pts: [number, number][] = [];
+  for (let k = 0; k <= 240; k++) {
+    const te = -T * 1.4 + (k / 240) * T * 2.8;
+    const x = v * te, r = Math.hypot(x, d);
+    const tr = te + (r - d) / C;
+    if (tr < -T || tr > T) continue;
+    pts.push([tr, (f0 * C) / (C + (v * x) / r)]);
+  }
+  return pts;
+}
+const fMax = 400, fMin = 40;
+const sx = (t: number) => m.l + ((t + T) / (2 * T)) * iw;
+const sy = (f: number) => m.t + ih - ((f - fMin) / (fMax - fMin)) * ih;
+const pathOf = (pts: [number, number][]) => pts.map(([t, f], i) => `${i ? 'L' : 'M'}${sx(t).toFixed(1)},${sy(f).toFixed(1)}`).join('');
+const d0 = pathOf(curve(def.f0, def.v, def.d));
+const up = (f0: number, v: number) => (f0 * C) / (C - v), down = (f0: number, v: number) => (f0 * C) / (C + v);
+---
+
+<section class="dp" aria-labelledby="dp-title" data-dp>
+  <h3 id="dp-title">Simulation: the sound of a passing plane</h3>
+  <p class="dp-intro">This is a sketch of the physics PlaneTracker reads, not its output. Change the plane and watch the tone curve the detector looks for.</p>
+  <div class="dp-inputs">
+    <label><span>Engine tone <output data-out="f0">{def.f0} Hz</output></span>
+      <input type="range" min="60" max="200" step="1" value={def.f0} data-in="f0" /></label>
+    <label><span>Speed <output data-out="v">{def.v} m/s</output></span>
+      <input type="range" min="30" max="150" step="1" value={def.v} data-in="v" /></label>
+    <label><span>Closest distance <output data-out="d">{def.d} m</output></span>
+      <input type="range" min="100" max="5000" step="50" value={def.d} data-in="d" /></label>
+  </div>
+  <figure>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Simulated tone heard over time as a plane passes: higher on approach, sliding down through the engine tone at closest approach, lower as it leaves. The readout below gives the numbers." >
+      {[100, 200, 300, 400].map((f) => (
+        <g class="grid"><line x1={m.l} x2={m.l + iw} y1={sy(f)} y2={sy(f)} /><text x={m.l - 8} y={sy(f)} dy="0.32em" text-anchor="end">{f}</text></g>
+      ))}
+      {[-30, -15, 0, 15, 30].map((t) => <text class="tick" x={sx(t)} y={H - 16} text-anchor="middle">{t > 0 ? `+${t}` : t}</text>)}
+      <text class="tick" x={m.l + iw} y={H - 2} text-anchor="end">seconds from closest approach</text>
+      <text class="tick" x={m.l - 8} y={m.t - 10} text-anchor="end">Hz</text>
+      <line class="ca" x1={sx(0)} x2={sx(0)} y1={m.t} y2={m.t + ih} />
+      <line class="f0" data-f0line x1={m.l} x2={m.l + iw} y1={sy(def.f0)} y2={sy(def.f0)} />
+      <path class="curve" d={d0} data-curve />
+    </svg>
+    <figcaption>Solid line: tone heard. Dashed: the engine's own tone. Closer passes slide faster; faster planes spread further apart.</figcaption>
+  </figure>
+  <output class="dp-read" aria-live="polite" data-read>
+    Heard <b>{up(def.f0, def.v).toFixed(1)} Hz</b> on approach and <b>{down(def.f0, def.v).toFixed(1)} Hz</b> leaving. From those two tones alone: speed = c × (high − low) ÷ (high + low) = <b>{def.v} m/s</b>.
+  </output>
+  <p class="dp-play"><button type="button" class="dp-btn" data-play aria-pressed="false">Play the flyover</button> <span>10× faster than real time. Starts quiet.</span></p>
+  <p class="dp-note">Simplified: straight, level flight, still air, one pure tone. Real engines, wind and ground echoes are why real recordings are still the hard part.</p>
+</section>
+
+<script define:vars={{ C, W, m, iw, ih, T, fMax, fMin }}>
+  document.querySelectorAll('[data-dp]').forEach((root) => {
+    const inp = (k) => root.querySelector(`[data-in="${k}"]`);
+    const out = (k) => root.querySelector(`[data-out="${k}"]`);
+    const path = root.querySelector('[data-curve]');
+    const f0line = root.querySelector('[data-f0line]');
+    const read = root.querySelector('[data-read]');
+    const btn = root.querySelector('[data-play]');
+    const sx = (t) => m.l + ((t + T) / (2 * T)) * iw;
+    const sy = (f) => m.t + ih - ((f - fMin) / (fMax - fMin)) * ih;
+    const vals = () => ({ f0: Number(inp('f0').value), v: Number(inp('v').value), d: Number(inp('d').value) });
+    // Heard tone and loudness at listener time tr, found by stepping emission time.
+    const curve = (f0, v, d, n = 240) => {
+      const pts = [];
+      for (let k = 0; k <= n; k++) {
+        const te = -T * 1.4 + (k / n) * T * 2.8;
+        const x = v * te, r = Math.hypot(x, d);
+        const tr = te + (r - d) / C;
+        if (tr < -T || tr > T) continue;
+        pts.push([tr, (f0 * C) / (C + (v * x) / r), d / r]);
+      }
+      return pts;
+    };
+    const update = () => {
+      const { f0, v, d } = vals();
+      out('f0').textContent = `${f0} Hz`; out('v').textContent = `${v} m/s`; out('d').textContent = `${d} m`;
+      path.setAttribute('d', curve(f0, v, d).map(([t, f], i) => `${i ? 'L' : 'M'}${sx(t).toFixed(1)},${sy(f).toFixed(1)}`).join(''));
+      f0line.setAttribute('y1', sy(f0)); f0line.setAttribute('y2', sy(f0));
+      const hi = (f0 * C) / (C - v), lo = (f0 * C) / (C + v);
+      read.innerHTML = `Heard <b>${hi.toFixed(1)} Hz</b> on approach and <b>${lo.toFixed(1)} Hz</b> leaving. From those two tones alone: speed = c × (high − low) ÷ (high + low) = <b>${Math.round((C * (hi - lo)) / (hi + lo))} m/s</b>.`;
+    };
+    ['f0', 'v', 'd'].forEach((k) => inp(k).addEventListener('input', update));
+
+    let ctx = null, osc = null, timer = 0;
+    const stop = () => {
+      if (osc) { try { osc.stop(); } catch {} osc = null; }
+      clearTimeout(timer);
+      btn.textContent = 'Play the flyover'; btn.setAttribute('aria-pressed', 'false');
+    };
+    btn.addEventListener('click', () => {
+      if (osc) { stop(); return; }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { btn.disabled = true; btn.textContent = 'Audio not supported'; return; }
+      ctx = ctx || new AC();
+      const { f0, v, d } = vals();
+      const pts = curve(f0, v, d, 600);
+      const speed = 10, dur = (pts[pts.length - 1][0] - pts[0][0]) / speed;
+      const freq = new Float32Array(pts.map((p) => p[1]));
+      const loud = new Float32Array(pts.map((p) => 0.12 * Math.min(1, p[2] * 1.5)));
+      osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+      const g = ctx.createGain(); g.gain.value = 0;
+      osc.connect(lp).connect(g).connect(ctx.destination);
+      const t0 = ctx.currentTime + 0.05;
+      osc.frequency.setValueCurveAtTime(freq, t0, dur);
+      g.gain.setValueCurveAtTime(loud, t0, dur);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
+      osc.onended = stop;
+      timer = setTimeout(stop, (dur + 0.3) * 1000);
+      btn.textContent = 'Stop'; btn.setAttribute('aria-pressed', 'true');
+    });
+  });
+</script>
+
+<style>
+  .dp { --c-curve: #00907f; margin: 2rem 0; padding: 1.25rem; border: 1px solid var(--rule); border-radius: 12px; }
+  :global([data-theme='dark']) .dp { --c-curve: #22a693; }
+  h3 { font-size: 1.05rem; margin: 0; }
+  .dp-intro, .dp-note, .dp-play span { font-size: 0.9rem; color: var(--ink-2); margin-top: 0.35rem; }
+  .dp-inputs { display: grid; gap: 0.9rem; margin-top: 1rem; }
+  @media (min-width: 640px) { .dp-inputs { grid-template-columns: repeat(3, 1fr); } }
+  label { display: grid; gap: 0.35rem; font-size: 0.9rem; }
+  output { font-weight: 700; font-variant-numeric: tabular-nums; }
+  input[type='range'] { width: 100%; accent-color: var(--c-curve); }
+  figure { margin: 1rem 0 0; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .grid line { stroke: var(--rule); }
+  .grid text, .tick { fill: var(--ink-2); font-size: 12px; font-family: var(--font-mono, monospace); }
+  .ca { stroke: var(--rule); stroke-dasharray: 2 4; }
+  .f0 { stroke: var(--ink-2); stroke-dasharray: 5 4; }
+  .curve { fill: none; stroke: var(--c-curve); stroke-width: 2.5; stroke-linejoin: round; }
+  figcaption { font-size: 0.85rem; color: var(--ink-2); margin-top: 0.4rem; }
+  .dp-read { display: block; margin-top: 0.9rem; font-weight: 400; }
+  .dp-read b { font-weight: 700; }
+  .dp-play { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.9rem; }
+  .dp-play span { margin: 0; }
+  .dp-btn { min-height: 40px; padding: 0 1rem; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .dp-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+</style>

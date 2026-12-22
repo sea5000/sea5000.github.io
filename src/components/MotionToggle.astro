@@ -1,0 +1,46 @@
+---
+// Pause/play for the site's endless animations (the hero line's idle shock and the
+// band's dot drift), per WCAG 2.2.2. aria-pressed is true while paused; the choice
+// is stored and restored by ThemeScript before first paint. Hidden under reduced
+// motion, where those animations never run.
+---
+<button class="motion-toggle" type="button" aria-label="Pause animations" aria-pressed="false" data-motion-toggle>
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <g class="mt-pause" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></g>
+    <path class="mt-play" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" />
+  </svg>
+</button>
+
+<style>
+  .motion-toggle {
+    display: inline-grid; place-items: center;
+    width: 44px; height: 44px;
+    border: 1px solid var(--rule); border-radius: var(--radius-pill);
+    background: transparent; color: var(--ink); cursor: pointer;
+  }
+  .motion-toggle:hover { border-color: var(--ink); }
+  .mt-play { display: none; }
+  .motion-toggle[aria-pressed="true"] .mt-pause { display: none; }
+  .motion-toggle[aria-pressed="true"] .mt-play { display: inline; }
+  @media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } }
+</style>
+
+<script>
+  import { MOTION_KEY as KEY } from '../site';
+  const root = document.documentElement;
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]')) {
+    const sync = () => {
+      const paused = root.dataset.motion === 'paused';
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.title = paused ? 'Play animations' : 'Pause animations';
+    };
+    sync();
+    btn.addEventListener('click', () => {
+      const paused = root.dataset.motion !== 'paused';
+      if (paused) root.dataset.motion = 'paused'; else delete root.dataset.motion;
+      try { localStorage.setItem(KEY, paused ? 'paused' : 'running'); } catch {}
+      sync();
+      document.dispatchEvent(new CustomEvent('motionchange', { detail: { paused } }));
+    });
+  }
+</script>

@@ -4,6 +4,8 @@ export const EMAIL = 'mail@spencer-anderson.com';
 export const RESUME_URL = '/assets/Spencer_Anderson_CV.pdf';
 /** localStorage key for the light/dark choice (ThemeScript and ThemeToggle). */
 export const THEME_KEY = 'sea5000-theme';
+/** localStorage key for the pause-animations choice (ThemeScript and MotionToggle). */
+export const MOTION_KEY = 'sea5000-motion';
 /** Primary nav, shared by Header and Footer. */
 export const NAV = [
   { href: '/projects.html', label: 'Work' },

@@ -3,7 +3,8 @@
 // On load, static across the whole width clears left to right into the signal and
 // the dot snaps in (about 1.2s). It reacts from the first frame and then behaves
 // like a plucked string: scrolling and the mouse shake it, and crossing it, a click or tap, or a fast scroll sends a shock to
-// the dot. Reduced motion keeps the simple CSS draw-in and pulse.
+// the dot. Reduced motion keeps the simple CSS draw-in and pulse. The header's pause
+// button (MotionToggle) freezes the line as a still, clean trace.
 import { H, W, samples, tracePath } from '../lib/trace';
 const d = tracePath(samples());
 ---
@@ -34,7 +35,7 @@ const d = tracePath(samples());
     let shocks: number[] = [];
     let ys = traceYs(pts);
     let lens = 0.5, target = 0.5, calm = 0, calmTarget = 0;
-    let raf = 0, visible = true, live = true, lastShock = 0, idleShock = 0, lastMove = 0;
+    let raf = 0, visible = true, live = document.documentElement.dataset.motion !== 'paused', lastShock = 0, idleShock = 0, lastMove = 0;
     // Animation clock: advances only while the loop runs, so the line resumes where it stopped.
     let clock = 0, lastFrame = 0;
     // Starts as the server-rendered full path, so the first frame clears it.
@@ -42,6 +43,7 @@ const d = tracePath(samples());
     let prev: { y: number; side: number; t: number } | null = null;
 
     const fire = (at: number, now: number) => {
+      if (!live) return;
       if (now - lastShock < 220 || shocks.length > 3) return;
       lastShock = idleShock = now;
       shocks.push(Math.min(0.95, Math.max(0, at)));
@@ -169,6 +171,22 @@ const d = tracePath(samples());
         start();
       }, { passive: true });
     }
+    // Pause: stop the loop and draw the settled line once. Play picks up from there.
+    const freeze = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; lastFrame = 0;
+      disp.fill(0); vel.fill(0); shocks = [];
+      introDone = true;
+      if (!dotShown) { dotShown = true; el.classList.remove('dot-wait'); }
+      dot.classList.remove('hit');
+      ys = traceYs(pts, 0.5, 0, clock / 1400);
+      line.setAttribute('d', pathFrom(ys));
+      pulse.setAttribute('d', (lastPulse = ''));
+    };
+    document.addEventListener('motionchange', (e) => {
+      live = !(e as CustomEvent<{ paused: boolean }>).detail.paused;
+      if (live) { disp.fill(0); vel.fill(0); idleShock = performance.now(); start(); } else freeze();
+    });
     hero.addEventListener('click', (e) => {
       if ((e.target as Element).closest('a, button')) return;
       const r = el.getBoundingClientRect();
@@ -178,7 +196,7 @@ const d = tracePath(samples());
     // Script-driven from the first frame: hide the CSS draw-in and hold the dot for the intro.
     el.classList.add('live', 'dot-wait');
     idleShock = t0 + 2000;
-    start();
+    if (live) start(); else freeze();
     // Idle shock: one run along the whole line every ~7s while the hero is on screen.
     setInterval(() => {
       const now = performance.now();

@@ -49,6 +49,8 @@ const stats = [
   .band-ctas { margin-top: var(--space-8); display: flex; flex-wrap: wrap; gap: var(--space-4); }
   @media (prefers-reduced-motion: no-preference) {
     .band::before { animation: drift 40s linear infinite; }
+    /* The header's pause button holds the drift where it is. */
+    :global(html[data-motion="paused"]) .band::before { animation-play-state: paused; }
     @supports (animation-timeline: view()) {
       .band { animation: band-wipe linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
     }

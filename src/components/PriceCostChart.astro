@@ -1,7 +1,9 @@
 ---
 /**
  * Austrian day-ahead power price vs. the running cost of a typical gas plant,
- * monthly. Rendered to SVG at build time; a small script adds a crosshair tooltip.
+ * monthly. Rendered to SVG at build time; a small script adds a crosshair tooltip
+ * that follows the pointer or the arrow keys. A checkbox overlays a line fitted on
+ * 2019 to 2020 only (CSS :has, so it works without JS) to show the out-of-sample test.
  * Colors validated with the dataviz palette script (light on #fff, dark on #0f1828).
  */
 import data from '../data/at-power-monthly.json';
@@ -18,6 +20,19 @@ const yTicks = [0, 100, 200, 300, 400, 500];
 const years = data.map((d, i) => ({ i, y: d.m.slice(0, 4), first: d.m.endsWith('-01') })).filter((d) => d.first);
 const last = data.length - 1;
 const peak = data.reduce((a, d, i) => (d.price > data[a].price ? i : a), 0);
+// Out-of-sample check: price = a + b * cost, least squares on 2019 to 2020 only,
+// then applied to every month with that month's actual gas-plant cost.
+const train = data.filter((d) => d.m < '2021');
+const mx = train.reduce((s, d) => s + d.cost, 0) / train.length;
+const my = train.reduce((s, d) => s + d.price, 0) / train.length;
+const fb = train.reduce((s, d) => s + (d.cost - mx) * (d.price - my), 0) / train.reduce((s, d) => s + (d.cost - mx) ** 2, 0);
+const fa = my - fb * mx;
+const fit = data.map((d) => fa + fb * d.cost);
+const fitPath = fit.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+const y22 = data.map((d, i) => ({ d, i })).filter(({ d }) => d.m.startsWith('2022'));
+const mae22 = y22.reduce((s, { d, i }) => s + Math.abs(fit[i] - d.price), 0) / y22.length;
+const mean22 = y22.reduce((s, { d }) => s + d.price, 0) / y22.length;
+const trainEnd = x(train.length - 1);
 const fmtMonth = (s: string) =>
   new Date(`${s}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
@@ -31,7 +46,8 @@ const fmtMonth = (s: string) =>
     <li><i class="k-price"></i>Austrian day-ahead price</li>
     <li><i class="k-cost"></i>Gas-plant running cost (gas + carbon)</li>
   </ul>
-  <div class="pc-plot" data-pc>
+  <label class="pc-fit-toggle"><input type="checkbox" data-fit-toggle /> Show a line fitted before the crisis (2019 to 2020 only)</label>
+  <div class="pc-plot" data-pc tabindex="0" aria-describedby="pc-keys">
     <svg viewBox={`0 0 ${W} ${H}`} role="img"
       aria-label={`Line chart. The Austrian power price and gas-plant cost move together from 2019 to 2025, both peaking in ${fmtMonth(data[peak].m)} at about ${Math.round(data[peak].price)} euros per MWh. A table of the values follows.`}>
       {yTicks.map((t) => (
@@ -43,6 +59,11 @@ const fmtMonth = (s: string) =>
       {years.map((d) => (
         <text class="tick" x={x(d.i)} y={H - 12} text-anchor="middle">{d.y}</text>
       ))}
+      <g class="fit" aria-hidden="true">
+        <rect class="fit-train" x={m.l} y={m.t} width={trainEnd - m.l} height={ih} />
+        <text class="fit-lbl" x={m.l + 6} y={m.t + 14}>Fitted here</text>
+        <path class="s-fit" d={fitPath} />
+      </g>
       <path class="s-cost" d={path('cost')} />
       <path class="s-price" d={path('price')} />
       <circle class="end k-cost-f" cx={x(last)} cy={y(data[last].cost)} r="4" />
@@ -50,7 +71,7 @@ const fmtMonth = (s: string) =>
       <text class="lbl" x={x(last) + 10} y={y(data[last].price) - 8}>Price</text>
       <text class="lbl" x={x(last) + 10} y={y(data[last].cost) + 14}>Gas-plant cost</text>
       <text class="note" x={x(peak) + 10} y={y(data[peak].price) + 4}>{fmtMonth(data[peak].m)}: €{Math.round(data[peak].price)}</text>
-      <g class="hover" data-hover hidden>
+      <g class="hover" data-hover visibility="hidden">
         <line data-hl y1={m.t} y2={m.t + ih} />
         <circle data-hp class="k-price-f" r="4" />
         <circle data-hc class="k-cost-f" r="4" />
@@ -59,6 +80,9 @@ const fmtMonth = (s: string) =>
     </svg>
     <div class="pc-tip" data-tip hidden></div>
   </div>
+  <p id="pc-keys" class="pc-keys">Hover the chart, or focus it and use the arrow keys, to read each month.</p>
+  <p class="visually-hidden" aria-live="polite" data-announce></p>
+  <p class="pc-fit-note">Dashed line: price predicted from gas-plant cost by a line fitted on 2019 to 2020 only (price = {fa.toFixed(1)} + {fb.toFixed(2)} × cost). Given each month's actual gas and carbon prices, it misses 2022 by €{Math.round(mae22)}/MWh on average ({(mae22 / mean22 * 100).toFixed(1)}% of the €{Math.round(mean22)} mean). The link holds out of sample, but it explains prices; it doesn't forecast them, since it needs that month's gas price.</p>
   <details class="pc-table">
     <summary>Show the data as a table</summary>
     <div class="pc-scroll" tabindex="0">
@@ -71,32 +95,59 @@ const fmtMonth = (s: string) =>
   <p class="pc-src">Sources: Energy-Charts (Fraunhofer ISE, CC BY 4.0); IMF gas price via FRED; ICAP EU ETS prices. Gas-plant cost assumes 50% efficiency and 0.37 t CO₂ per MWh.</p>
 </figure>
 
-<script define:vars={{ data, W, m, iw, ih, yMax }}>
+<script define:vars={{ data, W, m, iw, ih, yMax, fit }}>
   document.querySelectorAll('[data-pc]').forEach((root) => {
     const svg = root.querySelector('svg');
     const hit = root.querySelector('[data-hit]');
     const g = root.querySelector('[data-hover]');
     const tip = root.querySelector('[data-tip]');
     const [hl, hp, hc] = ['[data-hl]', '[data-hp]', '[data-hc]'].map((s) => root.querySelector(s));
+    const fig = root.closest('figure');
+    const announce = fig.querySelector('[data-announce]');
+    const fitOn = () => fig.querySelector('[data-fit-toggle]').checked;
+    let cur = -1;
     const x = (i) => m.l + (i / (data.length - 1)) * iw;
     const y = (v) => m.t + ih - (v / yMax) * ih;
     const fmt = (s) => new Date(`${s}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-    const show = (clientX) => {
+    const at = (clientX) => {
       const r = svg.getBoundingClientRect();
       const sx = ((clientX - r.left) / r.width) * W;
-      const i = Math.max(0, Math.min(data.length - 1, Math.round(((sx - m.l) / iw) * (data.length - 1))));
+      return Math.max(0, Math.min(data.length - 1, Math.round(((sx - m.l) / iw) * (data.length - 1))));
+    };
+    const show = (i) => {
+      cur = i;
+      const r = svg.getBoundingClientRect();
       const d = data[i];
       hl.setAttribute('x1', x(i)); hl.setAttribute('x2', x(i));
       hp.setAttribute('cx', x(i)); hp.setAttribute('cy', y(d.price));
       hc.setAttribute('cx', x(i)); hc.setAttribute('cy', y(d.cost));
-      g.hidden = false; tip.hidden = false;
-      tip.innerHTML = `<b>${fmt(d.m)}</b><span><i class="k-price"></i>Price €${d.price}</span><span><i class="k-cost"></i>Gas-plant cost €${d.cost}</span>`;
+      g.setAttribute('visibility', 'visible'); tip.hidden = false;
+      const f = fitOn() ? `<span><i class="k-fit"></i>Pre-crisis fit €${fit[i].toFixed(1)}</span>` : '';
+      tip.innerHTML = `<b>${fmt(d.m)}</b><span><i class="k-price"></i>Price €${d.price}</span><span><i class="k-cost"></i>Gas-plant cost €${d.cost}</span>${f}`;
       const px = (x(i) / W) * r.width;
       tip.style.left = `${Math.min(px + 12, r.width - tip.offsetWidth - 4)}px`;
     };
-    const hide = () => { g.hidden = true; tip.hidden = true; };
-    hit.addEventListener('pointermove', (e) => show(e.clientX));
-    hit.addEventListener('pointerleave', hide);
+    const hide = () => { g.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+    hit.addEventListener('pointermove', (e) => show(at(e.clientX)));
+    hit.addEventListener('pointerleave', () => { if (document.activeElement !== root) hide(); });
+    // Keyboard parity: arrows step a month, Page keys a year, Home/End jump to the ends.
+    root.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1, PageUp: 12, PageDown: -12 }[e.key];
+      let i = cur < 0 ? data.length - 1 : cur;
+      if (step) i += step;
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = data.length - 1;
+      else if (e.key === 'Escape') { hide(); return; }
+      else return;
+      e.preventDefault();
+      i = Math.max(0, Math.min(data.length - 1, i));
+      show(i);
+      const d = data[i];
+      announce.textContent = `${fmt(d.m)}: price ${d.price} euros, gas-plant cost ${d.cost} euros` + (fitOn() ? `, pre-crisis fit ${fit[i].toFixed(0)} euros.` : '.');
+    });
+    root.addEventListener('focus', () => show(cur < 0 ? data.length - 1 : cur));
+    root.addEventListener('blur', hide);
+    fig.querySelector('[data-fit-toggle]').addEventListener('change', () => { if (!tip.hidden && cur >= 0) show(cur); });
   });
 </script>
 
@@ -110,6 +161,18 @@ const fmtMonth = (s: string) =>
   .pc i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
   .k-price { background: var(--c-price); }
   .k-cost { background: var(--c-cost); }
+  .k-fit { background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 7px); }
+  .pc-fit-toggle { display: flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0 0.6rem; font-size: 0.9rem; color: var(--ink); cursor: pointer; }
+  .pc-fit-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--ink); }
+  .fit, .pc-fit-note { display: none; }
+  .pc:has([data-fit-toggle]:checked) .fit { display: inline; }
+  .pc:has([data-fit-toggle]:checked) .pc-fit-note { display: block; }
+  .s-fit { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .fit-train { fill: var(--ink); opacity: 0.06; }
+  .fit-lbl { fill: var(--ink-2); font-size: 11px; }
+  .pc-fit-note { font-size: 0.85rem; color: var(--ink-2); margin-top: 0.5rem; }
+  .pc-keys { font-size: 0.8rem; color: var(--ink-2); margin-top: 0.35rem; }
+  .pc-plot:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; border-radius: 4px; }
   .pc-plot { position: relative; }
   svg { width: 100%; height: auto; display: block; overflow: visible; }
   .grid line { stroke: var(--rule); stroke-width: 1; }
